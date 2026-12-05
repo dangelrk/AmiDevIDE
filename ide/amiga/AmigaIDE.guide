@@ -369,7 +369,7 @@ Häkchen für jedes SDK, das das Projekt benutzt. In dieser
 Reihenfolge werden Include- und Library-Pfade durchsucht:
 
   NDK 3.2, MUI 3.8, MUI-Zusatzklassen (MCC), regex.library,
-  reqtools.library, Roadshow, AmiSSL v5, SQLite3, PosixLib
+  reqtools.library, Roadshow, AmiSSL v6, SQLite3, PosixLib
 
 Danach folgen die @{" eigenen SDKs " link EigeneSDKs}, die AmigaIDE unter SDK:
 gefunden hat, mit Name und Version.

@@ -129,15 +129,15 @@ notes       = "NOT util/libs/Regex.lha (an unrelated GNU regex.library 1.0). Arc
 
 [[source]]
 id          = "amissl_sdk"
-name        = "AmiSSL v5 SDK"
-description = "AmiSSL v5 (OpenSSL 3.x) developer files: includes, AmigaOS3 link libraries, FD/SFD, autodocs."
+name        = "AmiSSL v6 SDK"
+description = "AmiSSL v6 (OpenSSL 4.x) developer files: includes, AmigaOS3 link libraries, FD/SFD, autodocs."
 resolver    = "static"
-url         = "https://aminet.net/util/libs/AmiSSL-v5-SDK.lha"
-filename    = "AmiSSL-v5-SDK.lha"
-version     = "5.27"
-patterns    = ["AmiSSL-v5*-SDK.lha"]
-homepage    = "https://aminet.net/package/util/libs/AmiSSL-v5-SDK"
-notes       = "Archive root is AmiSSL/; Developer/ (without examples and OS4 libs) is installed as sdk/AmiSSL-v5/. Aminet replaces the file in place on every 5.x update, so a new upload changes the checksum."
+url         = "https://aminet.net/util/libs/AmiSSL-v6-SDK.lha"
+filename    = "AmiSSL-v6-SDK.lha"
+version     = "6.2"
+patterns    = ["AmiSSL-v6*-SDK.lha"]
+homepage    = "https://aminet.net/package/util/libs/AmiSSL-v6-SDK"
+notes       = "Archive root is AmiSSL/; Developer/ (without examples and OS4 libs) is installed as sdk/AmiSSL-v6/. Aminet replaces the file in place on every 6.x update, so a new upload changes the checksum."
 
 [[source]]
 id          = "posixlib"

@@ -41,7 +41,7 @@ herauszufinden, ob etwas fehlt.
 | MCC TextEditor | 15.56 | `https://github.com/amiga-mui/texteditor/releases/download/15.56/MCC_TextEditor-15.56.lha` | automatisch, entpackt, mit NList zusammengeführt | `toolchain/sdk/MCC/` |
 | ReqTools Developer | 2.9 | `https://aminet.net/util/libs/ReqToolsDev.lha` | automatisch, entpackt (`include`, `fd`, `doc`) | `toolchain/sdk/reqtools/` |
 | regex.library (Ranieri) | 5.1 | `https://aminet.net/util/libs/regex_ranieri.lha` | automatisch, entpackt (`SASCinclude` → `include`, `fd`, `Docs`) | `toolchain/sdk/regex/` |
-| AmiSSL v5 SDK | 5.27 | `https://aminet.net/util/libs/AmiSSL-v5-SDK.lha` | automatisch, entpackt (`Developer/` ohne Beispiele und OS4-Libs) | `toolchain/sdk/AmiSSL-v5/` |
+| AmiSSL v6 SDK | 6.2 | `https://aminet.net/util/libs/AmiSSL-v6-SDK.lha` | automatisch, entpackt (`Developer/` ohne Beispiele und OS4-Libs) | `toolchain/sdk/AmiSSL-v6/` |
 | vbcc PosixLib | 3.0 | `https://aminet.net/dev/c/vbcc_PosixLib.lha` | automatisch, entpackt (`include`, `AmigaOS3/posix.lib`) | `toolchain/sdk/PosixLib/` |
 | SQLite 3 (Amiga) | 3.34.0.a | `https://aminet.net/biz/dbase/sqlite-3.34.0.a-amiga.lha` | automatisch geladen und von `acd-sqlite` mit vbcc gebaut (die beiliegende `libsqlite3.a` ist mit gcc gebaut und wird nicht verwendet); braucht `tclsh` | `toolchain/sdk/SQLite3/` (`include/sqlite3.h`, `lib/sqlite3.lib`) |
 | Roadshow SDK | 1.8 | `https://www.amigafuture.de/app.php/dlext/details?df_id=3658` (Download-Formular) | **manuell** nach `var/downloads/` legen, dann automatisch entpackt; fehlt es, nur eine Warnung (§5) | `toolchain/sdk/Roadshow/` |
@@ -255,7 +255,7 @@ IDE und die Tools `ace`, `yap`, `bas` fehlen dann (`acd-doctor` meldet das).
 
 `bootstrap/acd_install_sdk.py` installiert NDK 3.2, MUI 3.8, MCC (NList und
 TextEditor) und reqtools — alles, was die MUI-IDE (`amigaide-m68k`) zum
-Übersetzen braucht — sowie regex (Ranieri 5.1), das AmiSSL-v5-SDK und
+Übersetzen braucht — sowie regex (Ranieri 5.1), das AmiSSL-v6-SDK und
 PosixLib aus dem Aminet. SQLite3 baut `acd-sqlite` mit vbcc aus dem
 Aminet-Archiv (die Lib im Archiv ist mit gcc gebaut und für vbcc unbrauchbar).
 Gelinkt wird mit `-lsqlite3 -lmieee -lamiga`.
@@ -550,7 +550,7 @@ SDK:MUI_3.8/Developer/C/Include
 SDK:MCC/Developer/C/include
 SDK:regex/include
 SDK:reqtools/include
-(optional) SDK:Roadshow/{include,netinclude}  SDK:AmiSSL-v5/Developer/{include,lib/AmigaOS3}
+(optional) SDK:Roadshow/{include,netinclude}  SDK:AmiSSL-v6/Developer/{include,lib/AmigaOS3}
            SDK:SQLite3/{include,lib}          SDK:PosixLib/include
 ```
 

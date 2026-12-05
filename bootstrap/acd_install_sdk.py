@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install the downloadable SDKs into toolchain/sdk/.
 
-NDK 3.2, MUI 3.8, MCC (NList and TextEditor), reqtools, regex, AmiSSL v5 and
+NDK 3.2, MUI 3.8, MCC (NList and TextEditor), reqtools, regex, AmiSSL v6 and
 PosixLib have an authoritative download; this script unpacks those and
 normalises their directory names to what the IDE's SDK registry expects.
 Roadshow is installed too when its archive was put into var/downloads/ by hand
@@ -32,6 +32,8 @@ from acd_extract import extract
 #: into one tree.  "keep", if given, is what survives of each part; the MCC
 #: archives also carry binaries for six platforms, demos and catalogs.
 #: "rename" maps a kept directory to the name it gets in the installed tree.
+#: "fixups" are text replacements (file, broken text, fixed text) for bugs in
+#: a vendor's files; one whose broken text is gone is skipped with a note.
 SDKS = {
     "ndk32": {
         "dir": "NDK_3.2",
@@ -76,14 +78,29 @@ SDKS = {
         "expect": ["include/libraries/regex.h", "include/proto/regex.h",
                    "fd/regex_lib.fd"],
     },
-    # Stays on v5 for now: the apps call InitAmiSSLMaster(AMISSL_CURRENT_VERSION)
-    # and would require AmiSSL v6 on the Amiga once built against its SDK.
+    # AmiSSL v6 (OpenSSL 4.x).  Programs built against it call
+    # InitAmiSSLMaster(AMISSL_CURRENT_VERSION) and need AmiSSL v6 on the Amiga.
     "amissl": {
-        "dir": "AmiSSL-v5",
-        "parts": [("amissl_sdk", ["AmiSSL-v5*-SDK.lha"], "AmiSSL")],
+        "dir": "AmiSSL-v6",
+        "parts": [("amissl_sdk", ["AmiSSL-v6*-SDK.lha"], "AmiSSL")],
         "keep": ["Developer/include", "Developer/lib/AmigaOS3", "Developer/fd",
                  "Developer/sfd", "Developer/Autodocs"],
         "prune": [],
+        # AmiSSL 6.2: the generated vbcc inline for OPENSSL_sk_set_cmp_thunks
+        # mangles the nested function-pointer parameter, so every file that
+        # includes <proto/amissl.h> fails with "declaration-specifiers
+        # expected".  The signature is the one in openssl/stack.h.
+        "fixups": [(
+            "Developer/include/inline/amissl_protos.h",
+            'OPENSSL_STACK * __OPENSSL_sk_set_cmp_thunks(__reg("a6") struct Library * , '
+            '__reg("a0") OPENSSL_STACK * st , __reg("a1") int (*c_thunk)(int  '
+            '(*,const void *,const void *) ) )(const void *,const void *) =  '
+            '"\\tjsr\\t-32004(a6)";',
+            'OPENSSL_STACK * __OPENSSL_sk_set_cmp_thunks(__reg("a6") struct Library * , '
+            '__reg("a0") OPENSSL_STACK * st , __reg("a1") int (*c_thunk)(int '
+            '(*)(const void *, const void *), const void *, const void *)) = '
+            '"\\tjsr\\t-32004(a6)";',
+        )],
         "expect": ["Developer/include/proto/amissl.h",
                    "Developer/lib/AmigaOS3/libamisslstubs.a"],
     },
@@ -187,6 +204,20 @@ def install_sdk(key: str, spec: dict, force: bool) -> bool:
 
     if icons:
         info(f"{'':12s} removed {icons} Workbench .info files")
+
+    for path, broken, fixed in spec.get("fixups", []):
+        f = root / path
+        if not f.is_file():
+            warn(f"{'':12s} fixup target {path} is missing")
+            continue
+        # bytes, so line endings stay as the vendor shipped them
+        data = f.read_bytes()
+        b, x = broken.encode("latin-1"), fixed.encode("latin-1")
+        if b in data:
+            f.write_bytes(data.replace(b, x))
+            info(f"{'':12s} fixed {path}")
+        else:
+            info(f"{'':12s} fixup for {path} not needed (vendor file changed)")
 
     missing = [d for d in spec["expect"] if not (root / d).exists()]
     if missing:

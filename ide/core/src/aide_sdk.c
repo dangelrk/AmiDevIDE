@@ -742,8 +742,8 @@ void aide_sdk_append_builtins(const char *sdk_root, AideSdkList *out)
     /* amissl */
     aide_str_clear(&path);
     aide_str_append(&path, sdk_root);
-    aide_str_append_path(&path, "/AmiSSL-v5");
-    add_builtin(out, "amissl", "AmiSSL v5", AIDE_SDK_OTHER, "", path.data);
+    aide_str_append_path(&path, "/AmiSSL-v6");
+    add_builtin(out, "amissl", "AmiSSL v6", AIDE_SDK_OTHER, "", path.data);
     {
         AideSdkDescriptor *d = last(out);
         AideStr s;

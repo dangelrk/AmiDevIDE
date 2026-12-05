@@ -10,7 +10,7 @@
                 "${env:VBCC}/sdk/MUI_3.8/Developer/C/Include",
                 "${env:VBCC}/sdk/Roadshow/include",
                 "${env:VBCC}/sdk/Roadshow/netinclude",
-                "${env:VBCC}/sdk/AmiSSL-v5/Developer/include",
+                "${env:VBCC}/sdk/AmiSSL-v6/Developer/include",
                 "${env:VBCC}/sdk/SQLite3/include",
                 "${env:VBCC}/sdk/PosixLib/include"
             ],

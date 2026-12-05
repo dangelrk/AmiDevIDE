@@ -27,9 +27,9 @@ $env:REQTOOLS_INC = "$env:VBCC\sdk\reqtools\include"
 $env:TCP_INC = "$env:VBCC\sdk\Roadshow\include"
 $env:NET_INC = "$env:VBCC\sdk\Roadshow\netinclude"
 
-# AmiSSL v5
-$env:AMISSL_INC = "$env:VBCC\sdk\AmiSSL-v5\Developer\include"
-$env:AMISSL_LIB = "$env:VBCC\sdk\AmiSSL-v5\Developer\lib\AmigaOS3"
+# AmiSSL v6
+$env:AMISSL_INC = "$env:VBCC\sdk\AmiSSL-v6\Developer\include"
+$env:AMISSL_LIB = "$env:VBCC\sdk\AmiSSL-v6\Developer\lib\AmigaOS3"
 
 # Misc
 $env:POSIXLIB_INC = "$env:VBCC\sdk\PosixLib\include"

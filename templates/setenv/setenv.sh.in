@@ -27,9 +27,9 @@ export REQTOOLS_INC=$VBCC/sdk/reqtools/include
 export TCP_INC=$VBCC/sdk/Roadshow/include
 export NET_INC=$VBCC/sdk/Roadshow/netinclude
 
-# AmiSSL v5
-export AMISSL_INC=$VBCC/sdk/AmiSSL-v5/Developer/include
-export AMISSL_LIB=$VBCC/sdk/AmiSSL-v5/Developer/lib/AmigaOS3
+# AmiSSL v6
+export AMISSL_INC=$VBCC/sdk/AmiSSL-v6/Developer/include
+export AMISSL_LIB=$VBCC/sdk/AmiSSL-v6/Developer/lib/AmigaOS3
 
 # Misc
 export POSIXLIB_INC=$VBCC/sdk/PosixLib/include

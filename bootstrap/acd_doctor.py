@@ -43,7 +43,7 @@ REQUIRED_SDKS = {
     "MCC": "Developer/C/include",
     "reqtools": "include",
     "regex": "include",
-    "AmiSSL-v5": "Developer/include",
+    "AmiSSL-v6": "Developer/include",
     "PosixLib": "include",
 }
 

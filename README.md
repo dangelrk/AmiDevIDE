@@ -15,7 +15,7 @@ code is checked in: the bootstrap fetches it from the official sources.
 |---|---|
 | **Compiler** | vbcc 0.9hP2 (C), ACE BASIC 3.0.1 + our patches (reports itself as 3.1.0) |
 | **Assembler / linker** | vasm 2.0f, vlink 0.18a |
-| **SDKs** | NDK 3.2, MUI 3.8, MCC, regex, reqtools, Roadshow, AmiSSL v5, SQLite3, PosixLib |
+| **SDKs** | NDK 3.2, MUI 3.8, MCC, regex, reqtools, Roadshow, AmiSSL v6, SQLite3, PosixLib |
 | **IDE** | Qt 6 on the host, MUI natively on the Amiga — one shared C99 core |
 | **Testing** | FS-UAE, driven from the IDE or the command line |
 

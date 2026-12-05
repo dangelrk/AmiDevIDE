@@ -32,7 +32,7 @@ Ein Cross-Compiler für AmigaOS/m68k auf Basis von **vbcc** (Compiler),
   reqtools; beide installiert der Bootstrap, ebenso `sdk/regex` (Aminet
   `regex_ranieri`); die MUI-IDE ruft `regex.library` über eigene Stubs auf
 - `sdk/Roadshow` — TCP/IP-Stack-Header (`bsdsocket`, `netinclude`); Archiv von Hand (§5 in INSTALL.md)
-- `sdk/AmiSSL-v5` — TLS/SSL (Aminet `AmiSSL-v5-SDK`, vom Bootstrap installiert)
+- `sdk/AmiSSL-v6` — TLS/SSL (Aminet `AmiSSL-v6-SDK`, vom Bootstrap installiert)
 - `sdk/PosixLib` — aus dem Aminet, vom Bootstrap installiert
 - `sdk/SQLite3` — vom Bootstrap (`acd-sqlite`) mit vbcc aus dem Aminet-Port gebaut;
   linken mit `-lsqlite3 -lmieee -lamiga`
@@ -155,7 +155,7 @@ die dieselben Targets/Objektlisten wiederverwendet, aber:
 | Nativ (`Dev:SDK/...`, AmigaDOS)      | Cross (Host)                                          |
 |---------------------------------------|--------------------------------------------------------|
 | `Dev:SDK/Roadshow/netinclude`         | `$(VBCC)/sdk/Roadshow/netinclude`                       |
-| `Dev:SDK/AmiSSL/Developer/include`    | `$(VBCC)/sdk/AmiSSL-v5/Developer/include`               |
+| `Dev:SDK/AmiSSL/Developer/include`    | `$(VBCC)/sdk/AmiSSL-v6/Developer/include`               |
 | `Dev:SDK/MUI/C/Include`               | `$(VBCC)/sdk/MUI_3.8/Developer/C/Include`               |
 | `CC = vc`                             | `CC = $(VBCC)/bin/vc` (oder `vc`, wenn Env gesourced)   |
 | fehlende `-I`/`-L` für Runtime        | nicht mehr nötig — die generierte vc-Config bringt sie mit (siehe §2) |
@@ -336,8 +336,8 @@ REGEX_INC   = $VBCC/sdk/regex/include
 REQTOOLS_INC= $VBCC/sdk/reqtools/include
 TCP_INC     = $VBCC/sdk/Roadshow/include
 NET_INC     = $VBCC/sdk/Roadshow/netinclude
-AMISSL_INC  = $VBCC/sdk/AmiSSL-v5/Developer/include
-AMISSL_LIB  = $VBCC/sdk/AmiSSL-v5/Developer/lib/AmigaOS3
+AMISSL_INC  = $VBCC/sdk/AmiSSL-v6/Developer/include
+AMISSL_LIB  = $VBCC/sdk/AmiSSL-v6/Developer/lib/AmigaOS3
 SQLITE_INC  = $VBCC/sdk/SQLite3/include
 SQLITE_LIB  = $VBCC/sdk/SQLite3/lib
 POSIXLIB_INC= $VBCC/sdk/PosixLib/include

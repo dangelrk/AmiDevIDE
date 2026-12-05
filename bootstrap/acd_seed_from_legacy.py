@@ -35,7 +35,7 @@ SEED_SDKS = [
     ("regex", "regex.library headers and FD"),
     ("reqtools", "reqtools.library headers and FD"),
     ("Roadshow", "TCP/IP stack headers (bsdsocket, netinclude)"),
-    ("AmiSSL-v5", "TLS/SSL headers and AmigaOS3 link libraries"),
+    ("AmiSSL-v6", "TLS/SSL headers and AmigaOS3 link libraries"),
     ("PosixLib", "POSIX compatibility headers"),
 ]
 

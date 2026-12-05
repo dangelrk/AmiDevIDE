@@ -7,11 +7,11 @@
     "version": "3.0.1"
   },
   "amissl_sdk": {
-    "filename": "AmiSSL-v5-SDK.lha",
-    "resolved": "2026-11-19",
-    "sha256": "5003bef8c5930354d16b0ce7196d71b2811891c42fad38a9238c5ce4098ad42a",
-    "url": "https://aminet.net/util/libs/AmiSSL-v5-SDK.lha",
-    "version": "5.27"
+    "filename": "AmiSSL-v6-SDK.lha",
+    "resolved": "2026-12-05",
+    "sha256": "7aad7bebb642d3b3e7ac3efc845955a7ed4cdce9320429d7620628d56c8ba4cc",
+    "url": "https://aminet.net/util/libs/AmiSSL-v6-SDK.lha",
+    "version": "6.2"
   },
   "mcc_nlist": {
     "filename": "MCC_NList-0.128.lha",

@@ -63,7 +63,7 @@ static const ExtraSdkDef g_extraSdkDefs[EXTRA_SDK_COUNT] = {
     { "regex",    "regex.library" },
     { "reqtools", "reqtools.library" },
     { "roadshow", "Roadshow (TCP/IP)" },
-    { "amissl",   "AmiSSL v5" },
+    { "amissl",   "AmiSSL v6" },
     { "sqlite3",  "SQLite3" },
     { "posixlib", "PosixLib" },
 };
