@@ -1544,6 +1544,15 @@ static void finish_new_project_save(void)
     refresh_tree();
     rebuild_symbol_index();
     invalidate_help_index();
+    /* the file the template starts with ("open": true, kept as
+     * activeFile): in the editor right away, as the Qt IDE shows it */
+    if (g_project.editor.activeFile && *g_project.editor.activeFile) {
+        char abs[AIDE_MAX_PATH];
+        strncpy(abs, g_projectRoot, sizeof(abs) - 1);
+        abs[sizeof(abs) - 1] = '\0';
+        if (AddPart((STRPTR)abs, (STRPTR)g_project.editor.activeFile, (ULONG)sizeof(abs)))
+            editor_open_file(abs);
+    }
     set_status("Projekt angelegt");
     vcspanel_project_changed(g_projectRoot, g_projectFile);
 }
@@ -1619,16 +1628,24 @@ static const AideTemplate *pick_template(void)
         MUIA_Window_Title, "Neues Projekt aus Vorlage",
         MUIA_Window_ID, MAKE_ID('T', 'P', 'L', 'W'),
         WindowContents, VGroup,
+            /* AdjustWidth/Height: every name whole and every template
+             * visible; otherwise MUI opens the window at its minimum,
+             * a few letters wide */
             Child, ListviewObject,
                 MUIA_Listview_List, list = ListObject, InputListFrame,
                     MUIA_List_SourceArray, names,
                     MUIA_List_Active, 0,
+                    MUIA_List_AdjustWidth, TRUE,
+                    MUIA_List_AdjustHeight, TRUE,
                 End,
             End,
-            Child, desc = TextObject, TextFrame,
-                MUIA_Text_SetMin, FALSE,
-                MUIA_Text_Contents, n > 0 ? all[0].descDe : "",
-                MUIA_FixHeightTxt, "\n\n\n",
+            /* the description wraps (Floattext) instead of being cut off */
+            Child, ListviewObject,
+                MUIA_Listview_Input, FALSE,
+                MUIA_Listview_List, desc = FloattextObject, ReadListFrame,
+                    MUIA_Floattext_Text, n > 0 ? all[0].descDe : "",
+                    MUIA_FixHeightTxt, "\n\n\n\n",
+                End,
             End,
             Child, HGroup,
                 Child, ok = SimpleButton("_Weiter"),
@@ -1667,7 +1684,7 @@ static const AideTemplate *pick_template(void)
             break;
         case 903:
             get(list, MUIA_List_Active, &active);
-            set(desc, MUIA_Text_Contents, active >= 0 && active < n ? all[active].descDe : "");
+            set(desc, MUIA_Floattext_Text, active >= 0 && active < n ? all[active].descDe : "");
             break;
         default:
             break;
