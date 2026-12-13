@@ -1,5 +1,5 @@
 @database AmigaIDE.guide
-@$VER: AmigaIDE.guide 0.7 (13.12.2026)
+@$VER: AmigaIDE.guide 0.8 (13.12.2026)
 @author "AmiDevIDE"
 @(c) "GPL-3.0"
 @node Main "AmigaIDE - Anleitung"
@@ -353,9 +353,9 @@ passende Einstellungen. Es ist ein Anfang, kein fertiges Programm.
 In der Qt-IDE heißt der Menüpunkt "New Project from Template...".
 "Neu" legt weiterhin ein leeres Projekt an.
 
-In den Dateien der Vorlage werden @NAME@, @BINARY@ und @DATE@ durch
-Projektname, Binary und das heutige Datum ersetzt; so stimmt die
-$VER-Zeile von Anfang an.
+In den Dateien der Vorlage stehen Projektname, Binary und das heutige
+Datum schon an den richtigen Stellen; so stimmt die $VER-Zeile von
+Anfang an.
 
 @{u}Die Vorlagen@{uu}
 
@@ -926,7 +926,7 @@ Besonderheiten gegenüber der Qt-Version auf dem PC:
 
 @{b}Versionsgeschichte@{ub}
 
-0.8
+0.8 (13.12.2026)
   - Projekt > Neu aus Vorlage...: acht Vorlagen von "Leeres
     C-Programm" bis "Shared Library", siehe
     @{" Projektvorlagen " link Vorlagen}.
@@ -937,8 +937,9 @@ Besonderheiten gegenüber der Qt-Version auf dem PC:
     Das alte ließ sich nicht linken (_DOSBase und _LVOWrite fehlten).
   - Entwickler: Vorlagen in ide/templates/, eingebettet von
     gen_templates.py; ctest tst_templates baut jede Vorlage.
-
-0.7 (13.12.2026)
+  - Neu aus Vorlage: Das Auswahlfenster zeigt die Namen ganz und die
+    Beschreibung umbrochen; die Startdatei der Vorlage steht nach
+    dem Anlegen gleich im Editor.
   - Der Hinweis im Versionsbereich (bis zu drei Zeilen) wurde
     abgeschnitten oder vom nächsten Feld überdeckt. Behoben.
   - Handbuch auch auf Englisch (AmigaIDE_english.guide). Der

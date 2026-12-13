@@ -1,5 +1,5 @@
 @database AmigaIDE_english.guide
-@$VER: AmigaIDE_english.guide 0.7 (13.12.2026)
+@$VER: AmigaIDE_english.guide 0.8 (13.12.2026)
 @author "AmiDevIDE"
 @(c) "GPL-3.0"
 @node Main "AmigaIDE - Manual"
@@ -365,9 +365,9 @@ matching settings. It is a start, not a finished program.
 In the Qt IDE the menu item is "New Project from Template...".
 "Neu" (New) still creates an empty project.
 
-In the template's files @NAME@, @BINARY@ and @DATE@ are replaced by
-the project name, the binary and today's date, so the $VER string is
-right from the start.
+The template's files already carry the project name, the binary and
+today's date in the right places, so the $VER string is right from
+the start.
 
 @{u}The templates@{uu}
 
@@ -953,7 +953,7 @@ Differences from the Qt version on the PC:
 
 @{b}Version history@{ub}
 
-0.8
+0.8 (13.12.2026)
   - Projekt > Neu aus Vorlage... (New from template): eight
     templates from "Minimal C program" to "Shared library", see
     @{" Project templates " link Vorlagen}.
@@ -964,8 +964,9 @@ Differences from the Qt version on the PC:
     one did not link (_DOSBase and _LVOWrite were undefined).
   - Developers: templates in ide/templates/, embedded by
     gen_templates.py; ctest tst_templates builds every template.
-
-0.7 (13.12.2026)
+  - New from template: the picker shows the names in full and wraps
+    the description; the template's start file is in the editor
+    right after the project is created.
   - The note in the version area (up to three lines) was cut off
     or covered by the next field. Fixed.
   - Manual also in English (AmigaIDE_english.guide). The installer

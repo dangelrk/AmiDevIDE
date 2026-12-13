@@ -12,6 +12,8 @@ a MUI interface, for C, assembler and ACE BASIC projects built with
 vbcc, vasm and vlink:
 
   - projects with C, assembler and BASIC sources, SDK selection
+  - new projects from eight templates (CLI tool, MUI program,
+    commodity, shared library, ACE BASIC window and more)
   - editor with syntax highlighting, indentation, bookmarks
   - symbol index, go to definition, references, project-wide search
   - build and clean through GNU make, error list with jump to source
@@ -91,7 +93,8 @@ Deutsch
 AmigaIDE ist eine MUI-Entwicklungsumgebung fuer AmigaOS 3.x fuer C,
 Assembler und ACE BASIC mit vbcc, vasm und vlink: Projekte, Editor mit
 Hervorhebung, Symbolindex, Suche, Build mit Fehlerliste, Autodoc-Hilfe,
-Disassembler, Memory Map und Versionsverwaltung mit AmiVCS. Dieselben
+Disassembler, Memory Map, Versionsverwaltung mit AmiVCS und acht
+Projektvorlagen. Dieselben
 Projekte (.aproj) oeffnet auch die Qt-Fassung auf macOS, Linux und
 Windows (AmiDevIDE).
 
