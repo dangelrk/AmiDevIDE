@@ -1,0 +1,963 @@
+@database AmigaIDE_english.guide
+@$VER: AmigaIDE_english.guide 0.7 (13.12.2026)
+@author "AmiDevIDE"
+@(c) "GPL-3.0"
+@node Main "AmigaIDE - Manual"
+
+                         @{b}AmigaIDE 0.7@{ub}
+       Development environment for vbcc, vasm, vlink and ACE BASIC
+
+The programs' user interface is in German. This manual quotes their
+menus and messages verbatim, with an English gloss on first use.
+
+Experimental software: developed with the help of Claude (an AI
+assistant by Anthropic), primarily for the author's own use. Please
+try it with copies of your data first; use at your own risk.
+
+  @{" Overview             " link Ueberblick}  What AmigaIDE is and can do
+  @{" Requirements         " link Voraussetzungen}  Libraries, MUI classes, tools
+  @{" Setup                " link Einrichtung}  Assigns, User-Startup, first start
+  @{" The main window      " link Hauptfenster}  Project tree, editor, output
+  @{" Projects             " link Projekte}  New, open, save, files
+  @{" Project settings     " link Projekteinstellungen}  Compiler, linker, SDKs
+  @{" Long file names      " link Dateinamen}  FFS stores only 30 characters
+  @{" Custom SDKs          " link EigeneSDKs}  More SDKs with AmiDevSDK.json
+  @{" Settings             " link Einstellungen}  Make, SDK and toolchain path
+  @{" Editor               " link Editor}  Editing and formatting
+  @{" Building and running " link Bauen}  Build, Clean, Run, Issues
+  @{" Navigation           " link Navigation}  Definition, references, search
+  @{" Help and Autodocs    " link Hilfe}  F1, Shift+F1, F2, help window
+  @{" Disassembler         " link Disassembler}  Viewing hunk files
+  @{" Version control      " link Versionen}  AmiVCS: commit, branches, history
+  @{" ACE BASIC            " link Basic}  BASIC projects on the Amiga
+  @{" Keyboard shortcuts   " link Tasten}  All keys at a glance
+  @{" Known limitations    " link Grenzen}  What does not work (yet)
+  @{" Version history      " link Geschichte}  What changed when
+  @{" License              " link Lizenz}  GPL and third-party components
+
+@endnode
+@node Ueberblick "Overview"
+
+@{b}Overview@{ub}
+
+AmigaIDE is a development environment for AmigaOS 3.x with an MUI
+interface. It manages projects made of C, assembler and ACE BASIC
+sources, generates a Makefile from them and builds it with GNU make,
+vbcc, vasm and vlink.
+
+The same project file (.aproj) can also be built with the Qt version
+of AmigaIDE on a PC or Mac. Both versions share the entire program
+core; only the user interface differs.
+
+What the Amiga version can do:
+
+  - Create, open and save projects
+  - Manage sources and headers in the project tree
+  - Build in the background, with live output and an error list
+  - Run programs, CLI programs in their own console window
+  - Symbol index, jump to definition, references, project search
+  - Autodoc help for all active SDKs
+  - Struct layout with offsets
+  - Disassembler for hunk files, memory map after the build
+  - Workbench icons for built programs
+
+@endnode
+@node Voraussetzungen "Requirements"
+
+@{b}Requirements@{ub}
+
+@{u}System@{uu}
+
+  CPU        68020 or better (the standard build uses -cpu=68020)
+  FPU        not needed
+  OS         AmigaOS 3.x, intuition.library V37 or later
+  Stack      AmigaIDE sets 64 KB for itself
+
+@{u}Libraries in LIBS:@{uu}
+
+  muimaster.library    V19 or later (MUI 3.8)
+  reqtools.library     V38 or later
+  regex.library        V5 or later (POSIX, Alfonso Ranieri)
+
+If any of them is missing, AmigaIDE does not start. regex.library is
+needed for the symbol index, search and help, reqtools.library for
+all file and text input.
+
+At startup AmigaIDE checks all libraries and MUI classes and lists,
+in a window, each one that is missing or too old, together with the
+Aminet package that provides it.
+
+@{b}Caution, easy to confuse:@{ub} Aminet has two different libraries
+named regex.library. The right one is util/libs/regex_ranieri.lha
+(version 5.1, 32 KB). The package util/libs/Regex.lha contains a
+completely different one (GNU, version 1.0 from 1989, 9 KB) with
+different functions. With it, indexing a C file for the first time
+used to end in Guru 8100000F; today AmigaIDE reports "fremde
+regex.library" (foreign regex.library) at startup. Check with
+  Version LIBS:regex.library
+Back up the old library before replacing it, in case another program
+(such as tinygrep from the same package) needs it.
+
+@{u}MUI classes in MUI:Libs/mui/@{uu}
+
+  NList.mcc, NListview.mcc, NListtree.mcc, TextEditor.mcc
+
+@{u}Tools@{uu}
+
+  GNU make     in C: or in the path, see below
+  vbcc         vc, vbccm68k, vasmm68k_mot, vlink in vbcc:bin/
+  vbcc target  m68k-amigaos in vbcc:targets/
+  NDK 3.2      in SDK:NDK_3.2/
+  ACE BASIC    only for BASIC projects, see @{" ACE BASIC " link Basic}
+
+All of these are available on Aminet:
+
+  util/libs/mui38usr.lha            MUI 3.8
+  util/libs/ReqToolsUsr.lha         reqtools.library
+  util/libs/regex_ranieri.lha       regex.library (POSIX, A. Ranieri)
+  dev/mui/MCC_NList-0.128.lha       NList, NListview, NListtree
+  dev/mui/MCC_TextEditor-15.56.lha  TextEditor
+  dev/c/vbcc_bin_amigaos68k.lha     vbcc, vasm, vlink
+  dev/misc/NDK3.2.lha               NDK 3.2
+  dev/c/make-4.4.1.lha              GNU make 4.4.1, or:
+  dev/c/make_bin.lha                GNU make 3.76.1
+
+Of make you only need the file make from the archive, copied to C:.
+If make is missing, AmigaIDE names these packages when building.
+  dev/basic/ace-basic.lha           ACE BASIC
+
+The vbcc target m68k-amigaos is available at
+http://sun.hasenbraten.de/vbcc/.
+
+@endnode
+@node Einrichtung "Setup"
+
+@{b}Setup@{ub}
+
+@{u}Assigns@{uu}
+
+AmigaIDE looks for the compiler in vbcc: and for the SDKs in SDK:. An
+example for S:User-Startup (adjust the paths):
+
+  Assign vbcc: Work:vbcc
+  Path vbcc:bin ADD
+  Assign SDK: Work:SDK
+  Stack 65536
+
+The paths behind vbcc: and SDK: should not contain spaces.
+
+Expected structure under SDK: (only what you need):
+
+  SDK:NDK_3.2/Include_H   SDK:NDK_3.2/Include_I   SDK:NDK_3.2/lib
+  SDK:MUI_3.8/Developer/C/Include
+  SDK:MCC/Developer/C/include
+  SDK:regex/include
+  SDK:reqtools/include
+
+What is present and what is missing is shown by
+@{b}Projekt > Installation prüfen...@{ub} (Project > Check installation...)
+in a window of its own, as a table with name, state, version and
+location or remedy:
+
+  Folders       vbcc:, the vbcc target, SDK root, ACE:
+  Tools         vc, vbccm68k, vasmm68k_mot, vlink, startup.o, make,
+                ace, amivcs, amivcs-gui (each with its version)
+  Libraries     muimaster, reqtools, regex, the MUI classes and
+                asl.library, with version and minimum version
+  SDKs          each SDK: present, not installed or incomplete;
+                those used by the project are marked
+
+If something is missing, the Aminet package that provides it is shown
+on the right. "optional" means: needed only for certain projects (ACE
+BASIC, AmiVCS). At the top it says how many items are missing.
+"Erneut prüfen" (Check again) checks once more after an installation.
+If next to a missing SDK there is a directory whose name differs only
+in upper/lower case, "_", "-", "." or spaces (such as SDK:NDK3.2
+instead of SDK:NDK_3.2), it is named.
+
+@{u}Other paths@{uu}
+
+If the compiler or the SDKs are located elsewhere, or make has a
+different name, this can be changed under @{" Settings " link Einstellungen}.
+If just a single SDK has a different name or is located elsewhere
+(such as Work:NDK32), enter its folder there on the "SDK-Pfade" (SDK
+paths) page.
+
+@{u}First start@{uu}
+
+Start AmigaIDE by double-clicking it or from the Shell. The title bar
+shows the date and time of the build, so you can see at once which
+version is running.
+
+On the first F1 or F2, AmigaIDE creates a directory cache/ next to
+the program. It holds the Autodoc index, so that the index only has
+to be built the first time.
+
+@endnode
+@node Hauptfenster "The main window"
+
+@{b}The main window@{ub}
+
+  +-----------+-----------------------------------------+
+  | Projekt / |                                         |
+  | Symbole   |               Editor                    |
+  |           |                                         |
+  +-----------+-----------------------------------------+
+  | Ausgabe / Issues / Suche / Memory Map               |
+  +-----------------------------------------------------+
+  | Statuszeile                     Zeile n, Spalte n   |
+  +-----------------------------------------------------+
+
+(Projekt = Project, Symbole = Symbols, Ausgabe = Output, Suche =
+Search, Statuszeile = status bar, Zeile/Spalte = line/column.)
+
+The dividers between the areas can be moved with the mouse. MUI
+remembers the layout.
+
+There is no toolbar. All commands are in the menu (right mouse
+button), many also as keyboard shortcuts.
+
+@{u}Left: Projekt (Project)@{uu}
+
+The project tree sorts the files into groups: C-Quellen (C sources),
+ASM-Quellen (ASM sources), C-Header (C headers), ASM-Include. In
+BASIC projects, C-Quellen and C-Header are called BASIC-Quellen and
+BASIC-Header instead, in pure assembler projects Quellen (sources)
+and Header (headers). Subdirectories appear as nodes of their own.
+
+  @{b}bold@{ub}      the file that is currently open in the editor
+  @{i}italic@{ui}    unsaved changes
+
+A double-click opens the file in the editor.
+
+@{u}Left: Symbole (Symbols)@{uu}
+
+All functions, variables, defines, types, structs, labels etc. of the
+project, with kind and name (e.g. "Fn  main"). A double-click jumps
+to the location.
+
+@{u}Bottom@{uu}
+
+  Ausgabe      What make, vc, vasm and vlink print (Output)
+  Issues       Errors and warnings, see @{" Building " link Bauen}
+  Suche        Hits from references and project search (Search)
+  Memory Map   Hunks of the most recently built program with size
+
+At startup "Ausgabe" is active.
+
+@{u}Title bar@{uu}
+
+A "*" at the end means: there are unsaved changes.
+
+@endnode
+@node Projekte "Projects"
+
+@{b}Projects@{ub}
+
+A project is a file with the extension .aproj. It holds the list of
+sources and headers as well as all settings. File paths in it are
+relative to the directory of the .aproj.
+
+@{u}Projekt > Neu...  (Amiga-N)  (Project > New...)@{uu}
+
+  1. Choose the directory for the project. A new folder works too:
+     type its path (such as RAM:MeinSpiel) into the drawer field and
+     click OK; AmigaIDE creates it. Or create a new drawer in the
+     requester via the menu (right mouse button).
+  2. The @{" project settings " link Projekteinstellungen} open.
+     Name and Binary must be filled in.
+  3. OK creates <Name>.aproj in the chosen directory and saves it
+     immediately. "Abbrechen" (Cancel) creates nothing at all; a
+     folder that was just created and is still empty is removed
+     again.
+
+Unsaved changes to the open file are lost without a prompt; choose
+"Speichern" (Save) first.
+
+A new project is empty. Files are added via "Neue Datei" (New file)
+or "Bestehende Datei hinzufügen" (Add existing file). vc.lib is
+already entered as a library, because practically every vbcc program
+needs it.
+
+@{u}Projekt > Öffnen...  (Amiga-O)  (Project > Open...)@{uu}
+
+Loads a .aproj. As with "Neu", unsaved changes are lost without a
+prompt.
+
+If the project uses SDKs that are not installed here, AmigaIDE names
+them in a notice. The same happens if an SDK is only present in a
+newer major version or parts of it are missing (for details:
+Projekt > Installation prüfen...). See @{" Custom SDKs " link EigeneSDKs}.
+
+@{u}Projekt > Speichern  (Amiga-S)  (Project > Save)@{uu}
+
+Saves the open file and the project in one step. Only the very first
+time you save does AmigaIDE ask for the location; if ".aproj" is
+missing from the name, it is appended.
+
+@{u}Projekt > Neue Datei  (Project > New file)@{uu}
+
+Submenu with C-Quelle (C source), C-Header (C header), ASM-Quelle
+(ASM source), ASM-Include and BASIC-Quelle (BASIC source). AmigaIDE
+asks for a name relative to the project, e.g. "src/grafik". Without
+an extension, the matching one is appended:
+
+  C-Quelle .c    C-Header .h    ASM-Quelle .s (or .asm)
+  ASM-Include .i    BASIC-Quelle .b (or .bas)
+
+If an extension you typed does not match the type, AmigaIDE asks.
+It also asks if the file already exists. The new file is opened in
+the editor immediately. The project must have been saved beforehand.
+
+@{u}Projekt > Bestehende Datei hinzufügen...  (Amiga-E)@{uu}
+
+(Project > Add existing file...) Selects an existing file. .h and .i
+are entered as headers, everything else as a source.
+
+@{u}Projekt > Datei aus Projekt entfernen...@{uu}
+
+(Project > Remove file from project...) Acts on the file selected in
+the project tree. The choices are:
+
+  Nur entfernen            File stays on disk (Remove only)
+  Entfernen und löschen    File is deleted too (Remove and delete)
+  Abbrechen                (Cancel)
+
+Adding and removing change the project in memory only. Only
+"Speichern" writes the .aproj.
+
+@{u}Projekt > Beenden  (Amiga-Q)  (Project > Quit)@{uu}
+
+Asks if there are unsaved changes. A running build finishes in the
+background.
+
+@endnode
+@node Projekteinstellungen "Project settings"
+@next Dateinamen
+
+@{b}Project settings@{ub}  (Projekt > Projekteinstellungen..., Amiga-I)
+
+These settings apply only to the open project and are stored in the
+.aproj. OK applies them, but they are only saved with "Speichern"
+(Save). Exception: when creating a new project, OK saves the .aproj
+immediately.
+
+@{u}General@{uu}
+
+  Sprache          (Language) C, ACE BASIC or assembler
+  Ausgabe          (Output) program, link library or shared library
+  Name             project name; on creation also the name of the
+                   .aproj (renaming later does not rename the file)
+  Binary           name of the generated file
+  Zielverzeichnis  (target directory) where the result goes
+  Obj-Verzeichnis  (obj directory) where the object files go
+  Typ              (Type) CLI or Workbench
+  Stack-Größe      (Stack size) the program's stack in bytes
+  Icon             generate, or copy from a file
+  Icon-Datei       (Icon file) .info file, if Icon = file
+
+Only Workbench programs get an icon after the build.
+
+@{u}Compiler@{uu}
+
+  CPU, FPU, optimization (0-3), small data, debug symbols
+  Include paths, defines and extra flags, one per line each
+
+@{u}Assembler@{uu}
+
+  kick1hunks, Keine Symbole (No symbols, -nosym), extra flags
+
+@{u}Linker@{uu}
+
+  Startup          Standard (startup.o), MinStart, MinRes or Custom
+  Custom-Startup   your own startup object file
+  Strip            remove symbols from the result
+  Bibliotheken     (Libraries) in link order; Hinzufügen, Entfernen,
+                   Hoch, Runter (Add, Remove, Up, Down)
+  Extra Lib-Verzeichnisse (extra lib directories) and Extra
+  Linker-Flags (extra linker flags)
+
+@{u}SDKs@{uu}
+
+A checkbox for each SDK the project uses. Include and library paths
+are searched in this order:
+
+  NDK 3.2, MUI 3.8, MUI-Zusatzklassen (MUI extra classes, MCC),
+  regex.library, reqtools.library, Roadshow, AmiSSL v6, SQLite3,
+  PosixLib
+
+After these come the @{" custom SDKs " link EigeneSDKs} that AmigaIDE found under
+SDK:, with name and version.
+
+If the project requires an older version than the one installed, this
+is shown after it, e.g. "Foo Lib 1.3 (Projekt: foo-lib-1.2)"; on OK
+the project file stays at 1.2.
+
+If an SDK is missing directories, its name is followed by
+"(unvollständig)" (incomplete) or "(nicht gefunden)" (not found).
+
+If the project uses an SDK that is not installed here, it is listed
+at the end with the suffix "(nicht installiert)" (not installed) and
+is checked. That way it is not lost on OK. If you no longer need it,
+uncheck it.
+
+No SDK is mandatory, not even the NDK: a program that accesses the
+hardware directly needs no system headers.
+
+@endnode
+@node Dateinamen "Long file names (FFS: 30 characters)"
+@toc Main
+@prev Projekteinstellungen
+@next EigeneSDKs
+
+@{b}Long file names@{ub}
+
+The classic Amiga file system (FFS and OFS) stores at most 30
+characters per file or folder name. It truncates longer names without
+warning - both when creating and when opening. Two files with the
+same beginning thus end up in the same file, and the extension is
+lost. An icon needs five more characters (".info"): a file with an
+icon should have at most 25 characters on FFS.
+
+That is why AmigaIDE initially keeps every project below this limit:
+  - The project name has at most 24 characters, so that <Name>.aproj
+    fits into 30 characters.
+  - New files and folders have at most 30 characters, and so does the
+    program (Binary).
+  - The personal editor data (open files) is stored in <Name>.auser,
+    exactly as long as the project file. An older <Name>.aproj.user
+    is still read and left in place.
+
+In the project settings, the checkbox "Lange Namen" (Long names)
+lifts the limit. It is stored in the file .amivcsproject in the
+project folder - the same file that AmiVCS checks on commit. Only
+switch it on if the project will never be on an FFS volume.
+
+@{b}Long names on the Amiga@{ub}
+From AmigaOS 3.2 on, FFS can handle long names (up to 107
+characters) if the partition is formatted with the file system type
+DOS\7 (or DOS\6). SFS and PFS3 can handle long names as well. The
+programs detect this themselves and then use the full length.
+
+@endnode
+
+@node EigeneSDKs "Custom SDKs"
+@prev Dateinamen
+
+@{b}Custom SDKs@{ub}
+
+Besides the built-in SDKs, AmigaIDE knows every directory under SDK:
+that contains a file @{b}AmiDevSDK.json@{ub}. It describes the SDK; all
+paths in it are relative to its directory:
+
+  {
+    "name": "Foo Lib",
+    "version": "1.2",
+    "kind": "other",
+    "includeDirs": ["include"],
+    "asmIncludeDirs": [],
+    "libDirs": ["lib"],
+    "autodocDirs": ["Autodocs"],
+    "autodocFiles": [],
+    "sfdDirs": ["SFD"],
+    "suggestedLibs": ["foo"]
+  }
+
+"name" and "version" are mandatory. "kind" is "ndk", "mui" or
+"other" (default). "." stands for the SDK directory itself. The
+Autodocs appear in the @{" help " link Hilfe} as soon as the SDK is
+checked in the project.
+
+@{u}Name and version are the identity@{uu}
+
+A project remembers an SDK as name and version, in lower case and
+joined with hyphens: "Foo Lib" in version "1.2" becomes
+"foo-lib-1.2". Upper and lower case do not matter. The directory can
+be named anything.
+
+If exactly this version is not installed, AmigaIDE takes the newest
+installed version of the same SDK that is at least as new: a project
+for "foo-lib-1.2" also builds with Foo Lib 1.3, but not with 1.1. The
+project file stays unchanged; it still requires 1.2. Paths are never
+stored in the project file, only name and version.
+
+Versions are compared section by section as whole numbers: 3.2.2 is
+newer than 3.2 and than 3.2.1, 3.10 is newer than 3.2.
+
+Only an older version blocks. If the installed version is a different
+major version (the first number), e.g. 3.1 for a project that
+requires 1.2, the project still builds; when opening it, however,
+AmigaIDE points this out, because the interfaces may have changed.
+
+The Qt version on the PC forms the name the same way and chooses by
+the same rule. An SDK is set up in each IDE separately: on the Amiga
+as a directory under SDK: with AmiDevSDK.json. A project file from
+the Qt version then works here 1:1.
+
+The SDKs are found when AmigaIDE starts and after OK in
+@{" Settings " link Einstellungen}.
+
+@endnode
+@node Einstellungen "Settings"
+
+@{b}Settings@{ub}  (Projekt > Einstellungen..., Project > Settings...)
+
+These settings apply to all projects.
+
+  Make-Programm    (Make program) default "make"
+  SDK-Root         (SDK root) default "SDK:"
+  Toolchain-Root   (toolchain root) default "vbcc:"
+  AmiVCS-Programm  (AmiVCS program) default "amivcs" (empty = default)
+  AmiVCS-GUI       default "amivcs-gui" (empty = default)
+
+Make-Programm, SDK-Root and Toolchain-Root must not be empty. They
+are saved in ENVARC:AmigaIDE/ (make, sdkroot, vbccroot, amivcs,
+amivcs-gui), so the values also apply after a reboot.
+
+@{u}Page SDK-Pfade (SDK paths)@{uu}
+
+For each bundled SDK (NDK 3.2, MUI 3.8, MCC, ...) you can enter a
+folder of its own if it is not located under SDK-Root with the usual
+name. Example: the NDK is in Work:NDK32, which the compiler also uses
+via its configuration. Then enter Work:NDK32 for "NDK 3.2" or pick it
+via "Wählen..." (Choose...). Include_H, Include_I, lib, Autodocs etc.
+are searched for below it. Build, symbol index and Autodoc help then
+use this folder.
+
+If a subdirectory is missing below it, AmigaIDE also looks for it
+without the leading levels: if Work:MUI is the contents of MUI's
+Developer folder, then Work:MUI/C/Include is used instead of
+Work:MUI/Developer/C/Include.
+
+An empty field means "default" (the bubble help on the field shows
+it). None of this is mandatory. Each SDK's folder is saved in
+ENVARC:AmigaIDE/sdkroot-<id>, e.g. sdkroot-ndk-3.2. Whether
+everything is found is shown by Projekt > Installation prüfen...
+(Project > Check installation...).
+
+@endnode
+@node Editor "Editor"
+
+@{b}Editor@{ub}
+
+The editor always shows one file. The status bar shows the line and
+column of the cursor on the right.
+
+@{b}Caution:@{ub} When switching to another file (double-click, jump
+to definition, jumping to an error), AmigaIDE does not ask whether
+changes should be saved. Choose "Speichern" (Save) first. "Build",
+however, always saves the open file itself.
+
+@{u}Build > Formatieren (Einrückung)  (Build > Format (indentation))@{uu}
+
+Re-indents the whole file according to curly braces, four spaces per
+level. The result is not saved yet.
+
+@endnode
+@node Bauen "Building and running"
+
+@{b}Building and running@{ub}
+
+@{u}Build > Build  (Amiga-B)@{uu}
+
+Saves the open file, generates in the project directory
+
+  build/Makefile    build/vc.cfg
+
+and starts make in the background. The user interface remains usable;
+the output appears continuously under "Ausgabe" (Output), errors and
+warnings under "Issues". If an SDK that the project uses is missing,
+this is shown as a warning at the beginning of the output; the build
+runs without its paths.
+
+After a successful build:
+
+  - Memory Map shows the program's hunks (CODE, DATA, BSS)
+  - the symbol index is rebuilt
+  - Workbench programs get an icon
+
+File names of sources must not contain spaces; AmigaIDE names the
+affected files before the build. Spaces in the project directory, on
+the other hand, are no problem.
+
+Temporary files go to T: (aide-build.script, aide-build.out).
+
+@{u}Build > Clean@{uu}
+
+Runs "make clean" and deletes the obj directory and the built
+program.
+
+@{u}Build > Build abbrechen  (Build > Cancel build)@{uu}
+
+Marks the build as cancelled. The running compiler is not stopped; it
+finishes in the background, and AmigaIDE merely ignores its result. A
+new build is only possible after that.
+
+@{u}Build > Run  (Amiga-R)@{uu}
+
+Starts the built program. CLI programs get a console window of their
+own, which stays open after the program ends until you close it. If
+the program ends with a return code other than 0, AmigaIDE reports
+it.
+
+@{b}As long as the program is running, AmigaIDE does not respond.@{ub}
+For CLI programs this lasts until the console window is closed. This
+is not a crash: close the window, then things continue.
+
+@{u}Build > Ausgabe speichern...  (Build > Save output...)@{uu}
+
+Writes the contents of "Ausgabe" to a file.
+
+@{u}Issues@{uu}
+
+Each line gives ERROR or WARN, file, line and message.
+
+  Double-click    jumps to the location in the editor
+  F4              next issue
+  Shift+F4        previous issue
+
+@endnode
+@node Navigation "Navigation"
+
+@{b}Navigation@{ub}
+
+@{u}Gehe zu > Definition  (F3)  (Go to > Definition)@{uu}
+
+If the cursor is in an #include or include line, F3 opens the
+included file. Otherwise F3 jumps to the definition of the word under
+the cursor, provided it is in the project's symbol index.
+
+@{u}Gehe zu > Referenzen  (Shift+F3)  (Go to > References)@{uu}
+
+Searches for the word under the cursor as a whole word in all project
+files. The hits are listed under "Suche" (Search); a double-click
+jumps there.
+
+@{u}Projekt > Im Projekt suchen...  (Amiga-F)@{uu}
+
+(Project > Search in project...) Asks for a search text and searches
+all project files. The hits are also listed under "Suche".
+
+@{u}Gehe zu > Nächster/Voriger Issue  (F4, Shift+F4)@{uu}
+
+(Go to > Next/Previous issue) See @{" Building and running " link Bauen}.
+
+@endnode
+@node Hilfe "Help and Autodocs"
+
+@{b}Help and Autodocs@{ub}
+
+The help searches the Autodocs of all SDKs that are active in the
+@{" project settings " link Projekteinstellungen}.
+
+The index is built on the first F1 or F2. On real hardware this can
+take a while the first time for each SDK; the status bar shows the
+progress. After that it is stored in cache/ next to the program and
+is available immediately.
+
+@{u}Hilfe > Hothelp  (F1)  (Help > Hothelp)@{uu}
+
+Shows the Autodoc for the word under the cursor. Upper and lower case
+are ignored if necessary, and "...Tags" also finds "...TagList"
+(SystemTags -> SystemTagList).
+
+@{u}Hilfe > Struct-Layout  (Shift+F1)  (Help > Struct layout)@{uu}
+
+For the word under the cursor, shows all fields of the struct or
+union of the same name from the project, with offset and type.
+
+@{u}Hilfe > Autodoc-Suche...  (F2)  (Help > Autodoc search...)@{uu}
+
+Asks for a search pattern. * stands for any number of characters,
+? for exactly one. Example: "Alloc*".
+
+@{u}The help window@{uu}
+
+  Left      List of hits. A double-click shows the entry.
+  Right     Text of the Autodoc.
+
+  Zurück, Vor          (Back, Forward) browse the recently shown
+                       entries
+  Markierung suchen    (Search selection) searches for the term
+                       selected in the text
+
+About "Markierung suchen": simply select a word in the help text with
+the mouse and press the button, e.g. a name under SEE ALSO.
+Parentheses and library names are left out, so
+"dos.library/Open()" becomes "Open". If the selection contains * or
+?, it becomes a pattern search. If nothing is selected, the screen
+flashes briefly.
+
+@endnode
+@node Disassembler "Disassembler"
+
+@{b}Disassembler@{ub}  (Build > Disassemblieren..., Amiga-D)
+
+(Build > Disassemble...) Selects a hunk file (program or object
+file), by default in the project's target directory. All CODE hunks
+are shown as
+
+  Adresse: Hex-Bytes  Befehl
+
+(address: hex bytes  instruction) in a window of their own.
+"Speichern..." (Save...) writes the listing to a file.
+
+@endnode
+@node Versionen "Version control"
+
+@{b}Version control@{ub}
+
+AmigaIDE can put projects under version control with AmiVCS. AmiVCS
+is a separate tool, like vbcc or ACE: the IDE calls the program
+amivcs and displays the result. Without amivcs, only this part is
+missing.
+
+@{u}Setting up@{uu}
+
+  Install amivcs version 0.10 or later (0.11 or later for conflicts,
+  aborting a merge and diff) (archive AmiVCS). If it is not in C:,
+  enter the path under Projekt > Einstellungen > AmiVCS-Programm
+  (Project > Settings > AmiVCS program). Name and e-mail for the
+  commits, remote URL and user are managed by AmiVCS itself
+  (AmiVCSConfig, menu Versionen > Einstellungen... (Versions >
+  Settings...)); the IDE does not store any passwords.
+
+@{u}The "Versionen" (Versions) page (left)@{uu}
+
+  Branch       the current branch
+  Aktualisieren  (Refresh) re-read status and history
+  Anlegen      (Create) turns the project directory into a repository
+  Geändert     (Changed) new, modified and deleted files
+  Bereitstellen  (Stage) stage the selected files for the commit
+  Alle         (All) stage everything
+  Bereit       (Staged) what the next commit contains
+  Zurücknehmen  (Unstage) unstage (the file stays)
+  Commit       enter a message; "alle" (all) stages everything first
+
+The "Verlauf" (History) page (bottom) shows the commits of all
+branches with the time in UTC, author, branch names and the first
+line of the message.
+
+@{u}Menu "Versionen" (Versions)@{uu}
+
+  Neuer Branch (New branch), Branch wechseln (Switch branch), Branch
+  zusammenführen (Merge branch), Konflikt: unsere/ihre übernehmen
+  (Conflict: take ours/theirs), Merge abbrechen (Abort merge), Diff
+  der Auswahl (Diff of selection), Gelöschte Dateien zurückholen
+  (Restore deleted files), Pull, Push, Clone, Einstellungen
+  (Settings).
+
+  Diff der Auswahl writes the changes of the selected file line by
+  line into the "Ausgabe" (Output) tab ("+" added, "-" removed).
+
+  Clone asks for the address of the repository
+  (https://server/name) and the target directory. A first push
+  without a remote asks for the address and creates the repository
+  on the server. If user or password are missing, the IDE asks for
+  them (the password hidden) and, if you wish, AmiVCS remembers it
+  in the repository. Einstellungen starts AmiVCSConfig on the
+  project.
+
+  AmiVCS-GUI öffnen (Open AmiVCS GUI, Amiga-G) starts the stand-alone
+  interface amivcs-gui (in the style of "git gui", with file preview)
+  on the project directory, in a window of its own. If it is not in
+  C:, enter the path under Projekt > Einstellungen > AmiVCS-GUI.
+
+Switching, merging, restoring and pull change files. The IDE asks
+first, saves the open file and the project and reloads both
+afterwards. While amivcs is writing files, the editor and build are
+locked. AmiVCS refuses to switch and merge as long as there are
+uncommitted changes; new files that have not been added yet do not
+get in the way.
+
+When creating and when opening a repository, the IDE offers to enter
+build/, the target directory and *.aproj.user in .amivcsignore. In
+<projekt>.aproj.user the IDE keeps personal things that do not belong
+in the repository.
+
+@{u}Conflicts@{uu}
+
+  AmiVCS merges text files line by line. Where both branches changed
+  the same lines differently, the merge stops: the file contains
+  conflict markers
+
+    <<<<<<< ours (main)
+    own lines
+    =======
+    lines of the other branch
+    >>>>>>> theirs (feature)
+
+  and is listed as "Konflikt" (Conflict) in the "Geändert" (Changed)
+  list; the line at the top says "Merge von '...': n Konflikt(e)"
+  (Merge of '...': n conflict(s)). For binary files, the other
+  version lies next to it as <datei>.theirs.
+
+  Resolving: open the file, clean up the blocks, save and stage it
+  with "Bereitstellen" (Stage) - or select the conflict and choose
+  "Konflikt: unsere übernehmen" (Conflict: take ours) or "ihre
+  übernehmen" (take theirs) in the menu. When all are resolved,
+  commit (the message may stay empty); the commit joins both
+  branches. "Merge abbrechen" (Abort merge) restores the state before
+  the merge.
+
+Clone, push and pull need TCP/IP, AmiSSL and an AmiVCS server. A
+push runs in the background; the result appears in the "Ausgabe"
+(Output) tab.
+
+@endnode
+@node Basic "ACE BASIC"
+
+@{b}ACE BASIC@{ub}
+
+For BASIC projects, choose "Sprache: ACE BASIC" (Language: ACE BASIC)
+in the project settings. On the Amiga, ACE BASIC 3.0.1 is used as it
+comes from Aminet, without patches.
+
+Required assigns:
+
+  Assign ACE: Work:ACE
+  Assign ACElib: ACE:lib
+  Assign ACEbmaps: ACE:bmaps
+  Assign ACEinclude: ACE:include
+  Path ACE:bin ADD
+
+Differences from the Qt version on the PC:
+
+  - With CPU 68000 the Makefile puts "OPTION 2-" in front of the
+    source text, because the original ace has no switch for it.
+    Source text and .aproj remain unchanged.
+  - The original yap does not know -g. ace therefore reports errors
+    with the line in the preprocessed text and without a file name.
+    These issues cannot be jumped to by double-clicking.
+
+@endnode
+@node Tasten "Keyboard shortcuts"
+
+@{b}Keyboard shortcuts@{ub}
+
+@{u}Menu (Amiga = right Amiga key)@{uu}
+
+  Amiga-N    Neues Projekt (New project)
+  Amiga-O    Projekt öffnen (Open project)
+  Amiga-S    Speichern (Save)
+  Amiga-E    Bestehende Datei hinzufügen (Add existing file)
+  Amiga-I    Projekteinstellungen (Project settings)
+  Amiga-F    Im Projekt suchen (Search in project)
+  Amiga-Q    Beenden (Quit)
+  Amiga-B    Build
+  Amiga-R    Run
+  Amiga-D    Disassemblieren (Disassemble)
+  Amiga-?    Über AmigaIDE (About AmigaIDE)
+
+@{u}Function keys in the main window@{uu}
+
+  F1          @{" Hothelp " link Hilfe}
+  Shift+F1    Struct layout
+  F2          Autodoc search
+  F3          @{" Definition " link Navigation} or open include
+  Shift+F3    References
+  F4          @{" Next issue " link Bauen}
+  Shift+F4    Previous issue
+
+@{u}Help window@{uu}
+
+  Z           Zurück (Back)
+  V           Vor (Forward)
+  S           Markierung suchen (Search selection)
+
+@endnode
+@node Grenzen "Known limitations"
+
+@{b}Known limitations@{ub}
+
+  - Only one file in the editor, no tabs.
+  - No syntax highlighting and no line numbers.
+  - When switching files, on "Neu" (New) and on "Öffnen" (Open), no
+    prompt about unsaved changes (see @{" Editor " link Editor}).
+  - AmigaIDE is blocked as long as a program started with "Run" is
+    running.
+  - "Build abbrechen" (Cancel build) does not stop the compiler.
+  - The symbol index is completely rebuilt after every build.
+  - The Shift+F keys have not been tested on every system. If one
+    does not respond: all commands are also in the menu.
+
+@endnode
+@node Geschichte "Version history"
+
+@{b}Version history@{ub}
+
+0.7 (13.12.2026)
+  - The note in the version area (up to three lines) was cut off
+    or covered by the next field. Fixed.
+  - Manual also in English (AmigaIDE_english.guide). The installer
+    asks which language to install.
+  - Host toolchain (AmiDevIDE): AmiSSL SDK 6.2 (OpenSSL 4) instead
+    of AmiSSL 5.
+
+0.6 (19.11.2026)
+  - Version control: show conflicts after a merge and resolve them
+    (ours/theirs), abort a merge, diff of the selection (needs
+    AmiVCS 0.11).
+  - Each SDK can be located in a folder of its own (tab SDK-Pfade);
+    new project folder via the file requester; clear message when
+    make is missing.
+  - Projekt > Installation prüfen (Check installation): a window of
+    its own with folders, tools, make, libraries and SDKs.
+  - Startup window with version and progress.
+  - Classic FFS (30 characters): editor data is now called
+    <name>.auser; with long project names, <name>.aproj.user could
+    be the project file itself. Without "Lange Namen" (Long names),
+    at most 24 characters for the project name and 30 for new
+    files.
+
+0.5 (08.11.2026)
+  - Version control for AmiVCS 0.10: clone and first push ask for
+    the address of the repository, login when needed (password
+    hidden, remembered on request), menu Versionen > Einstellungen
+    (Versions > Settings).
+  - AmiVCS-GUI öffnen (Open AmiVCS GUI, Amiga-G) starts amivcs-gui
+    on the project.
+  - All windows remember position and size.
+  - Check of the SDKs and, at startup, of all libraries and MUI
+    classes; a foreign regex.library is rejected instead of
+    crashing.
+
+0.4 (07.11.2026)
+  - Added a note on the experimental status; no changes to the
+    program.
+
+0.3 (07.11.2026)
+  - Manual revised.
+  - The installer reports it when it is not started from its own
+    drawer.
+
+0.2 (02.11.2026)
+  - Version control with AmiVCS (0.6 or later, a separate program):
+    tabs "Versionen" (Versions) and "Verlauf" (History), menu
+    "Versionen" with commit, stage, branches, merge, pull, push and
+    clone. See @{" Version control " link Versionen}.
+  - A first push asks for the name of the repository on the server.
+  - Numbers in project files are read and written independently of
+    the locale settings.
+  - Directory requester: confirming the current directory works;
+    paths directly below a volume ("RAM Disk:x") are formed
+    correctly.
+
+0.1 (01.11.2026)
+  - First version on Aminet.
+
+@endnode
+@node Lizenz "License"
+
+@{b}License@{ub}
+
+AmigaIDE is licensed under the GNU General Public License, version 3.
+The source code is on GitHub: https://github.com/dangelrk/AmiDevIDE
+
+Included in the program is parson (JSON parser, MIT license).
+
+Not included and to be obtained separately are, among others, MUI,
+the MCC classes, reqtools.library, regex.library, vbcc, vasm, vlink,
+the NDK and ACE BASIC. Their own licenses apply in each case.
+
+@endnode

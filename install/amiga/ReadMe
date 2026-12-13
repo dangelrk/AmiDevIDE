@@ -1,3 +1,69 @@
+AmigaIDE @VERSION@ (@DATE@) - development environment for AmigaOS 3.x
+======================================================================
+(Deutsche Fassung weiter unten.)
+
+AmigaIDE is a MUI development environment for C, assembler and
+ACE BASIC with vbcc, vasm and vlink: projects, editor with syntax
+highlighting, symbol index, search, build with error list, autodoc
+help, disassembler and memory map. The Qt version on macOS, Linux and
+Windows (AmiDevIDE) opens the same projects (.aproj).
+
+The program's user interface is in German. The manual exists in
+English (AmigaIDE/AmigaIDE_english.guide) and German
+(AmigaIDE/AmigaIDE.guide).
+
+Note
+----
+Experimental software, developed with the help of Claude (an AI
+assistant by Anthropic) and written primarily for the author's own
+use. Try it with copies of your data first; use at your own risk.
+
+Contents of this drawer
+-----------------------
+  AmigaIDE/                program, icon and manuals (AmigaIDE.guide
+                           German, AmigaIDE_english.guide English)
+  Install-AmiDevIDE        Installer script (Commodore Installer 43+)
+  Install-AmiDevIDE.shell  the same without the Installer:
+                             Execute Install-AmiDevIDE.shell [ZIEL=Work:]
+  Uninstall-AmiDevIDE      removes AmigaIDE again
+  LICENSE                  GNU General Public License 3
+  THIRD-PARTY-NOTICES      license of Parson (JSON parser, MIT)
+
+The drawer AmigaIDE also works without installation: just drag it to
+a place of your choice.
+
+Requirements (all on Aminet)
+----------------------------
+  68020 or better, AmigaOS 3.x, MUI 3.8 or newer
+  util/libs/mui38usr.lha            MUI (muimaster.library)
+  util/libs/ReqToolsUsr.lha         reqtools.library
+  util/libs/regex_ranieri.lha       regex.library 5.1 (POSIX, by A. Ranieri)
+                                    -- NOT util/libs/Regex.lha: same
+                                    name, but a different library
+  dev/mui/MCC_NList-0.128.lha       NList, NListview, NListtree
+  dev/mui/MCC_TextEditor-15.56.lha  TextEditor
+
+For compiling, also:
+  dev/c/vbcc_bin_amigaos68k.lha     vbcc, vasm, vlink (Assign vbcc:)
+  vbcc target m68k-amigaos          http://sun.hasenbraten.de/vbcc/
+  dev/misc/NDK3.2.lha               NDK 3.2 (to SDK:NDK_3.2/)
+  dev/c/make-4.4.1.lha              GNU make
+  dev/basic/ace-basic.lha           ACE BASIC, only for BASIC projects
+
+Setting up the assigns: manual, section "Einrichtung" (Setup).
+
+License
+-------
+GNU General Public License, version 3 or later. Contains Parson
+(MIT license, see THIRD-PARTY-NOTICES).
+
+Ronny Krueger <amitools@planet-rk.de>
+Source code: https://github.com/dangelrk/AmiDevIDE
+
+======================================================================
+Deutsch
+======================================================================
+
 AmigaIDE @VERSION@ (@DATE@) - Entwicklungsumgebung für AmigaOS 3.x
 ======================================================================
 
@@ -16,7 +82,8 @@ auf eigene Gefahr.
 
 Inhalt dieser Schublade
 -----------------------
-  AmigaIDE/                Programm, Icon und Handbuch (AmigaIDE.guide)
+  AmigaIDE/                Programm, Icon und Handbücher (AmigaIDE.guide
+                           deutsch, AmigaIDE_english.guide englisch)
   Install-AmiDevIDE        Installer (Commodore-Installer ab 43)
   Install-AmiDevIDE.shell  dasselbe ohne Installer:
                              Execute Install-AmiDevIDE.shell [ZIEL=Work:]

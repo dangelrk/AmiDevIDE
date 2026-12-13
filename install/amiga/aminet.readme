@@ -59,12 +59,15 @@ Experimental software, developed with the help of Claude (an AI
 assistant by Anthropic) and written primarily for the author's own use.
 Try it with copies of your data first; use at your own risk.
 
-Documentation and user interface are in German.
-Die Dokumentation (AmigaIDE/AmigaIDE.guide) und die Oberflaeche sind
-deutsch.
+Language: the manual is in English (AmigaIDE/AmigaIDE_english.guide)
+and German (AmigaIDE/AmigaIDE.guide); the installer asks which one to install.
+The user interface is German for now; localization is planned.
 
 History
 -------
+0.7  the note in the version area (up to three lines) is no longer
+     cut off; manual also in English, the installer asks which
+     language to install; host toolchain: AmiSSL SDK 6.2
 0.6  version control: show and resolve merge conflicts, abort a merge,
      diff (needs AmiVCS 0.11); every SDK in a folder of your choice; new
      project folder via file requester; "check installation" window;
@@ -82,6 +85,27 @@ History
      the locale; directory requester fixes (current directory, paths
      right below a volume)
 0.1  first release
+
+Deutsch
+-------
+AmigaIDE ist eine MUI-Entwicklungsumgebung fuer AmigaOS 3.x fuer C,
+Assembler und ACE BASIC mit vbcc, vasm und vlink: Projekte, Editor mit
+Hervorhebung, Symbolindex, Suche, Build mit Fehlerliste, Autodoc-Hilfe,
+Disassembler, Memory Map und Versionsverwaltung mit AmiVCS. Dieselben
+Projekte (.aproj) oeffnet auch die Qt-Fassung auf macOS, Linux und
+Windows (AmiDevIDE).
+
+Installation: Archiv auspacken und "Install-AmiDevIDE" doppelt
+anklicken (Commodore-Installer). Ohne Installer:  CD AmiDevIDE  und
+Execute Install-AmiDevIDE.shell [ZIEL=Work:]
+Die Schublade AmigaIDE laeuft auch ohne Installation.
+
+Voraussetzungen: AmigaOS 3.x, 68020, MUI 3.8, reqtools.library,
+regex.library 5.x von A. Ranieri, NList und TextEditor; zum Uebersetzen
+vbcc, NDK 3.2 und GNU make. Einzelheiten oben (englisch).
+
+Die Oberflaeche der Programme ist deutsch, das Handbuch gibt es
+deutsch und englisch.
 
 Disclaimer
 ----------

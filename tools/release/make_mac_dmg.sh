@@ -10,7 +10,8 @@
 # (<toolchain>/bin/AmigaIDE.app) or takes it from Options > Settings.
 #
 # Usage:  tools/release/make_mac_dmg.sh   -> build/release/AmigaIDE-<version>-macOS.dmg
-# Needs:  Qt 6 (Homebrew), CMake, Xcode command line tools.
+# Needs:  Qt 6 (Homebrew, or the Qt online installer: QT_PREFIX=~/Qt/6.12.0/macos),
+#         CMake, Xcode command line tools.
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -22,6 +23,8 @@ VERSION=$(sed -n 's/^#define AMIGAIDE_VERSION_STRING "\([^"]*\)".*/\1/p' \
 DMG="$OUTDIR/AmigaIDE-$VERSION-macOS.dmg"
 
 [ "$(uname -s)" = Darwin ] || { echo "macOS only" >&2; exit 1; }
+QT_PREFIX=${QT_PREFIX:-/opt/homebrew}
+[ -x "$QT_PREFIX/bin/macdeployqt" ] && PATH="$QT_PREFIX/bin:$PATH"
 command -v macdeployqt >/dev/null || PATH="/opt/homebrew/opt/qt/bin:$PATH"
 command -v macdeployqt >/dev/null || { echo "macdeployqt missing (Qt 6)" >&2; exit 1; }
 
@@ -30,7 +33,8 @@ command -v macdeployqt >/dev/null || { echo "macdeployqt missing (Qt 6)" >&2; ex
 #    developer's own toolchain stays untouched. (ACD_TOOLCHAIN_PREFIX, not
 #    AMIGAIDE_TOOLCHAIN_ROOT: the superbuild forces the latter from it.)
 cmake -S "$ROOT" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_PREFIX_PATH=/opt/homebrew \
+      -DCMAKE_PREFIX_PATH="$QT_PREFIX" \
+      -DMACDEPLOYQT_EXECUTABLE="$(command -v macdeployqt)" \
       -DACD_BOOTSTRAP=OFF -DACD_BUILD_TESTS=OFF -DAMIGAIDE_BUILD_TESTS=OFF \
       -DACD_BUILD_IDE_AMIGA=OFF -DACD_BUILD_IDE_QT=ON \
       -DACD_TOOLCHAIN_PREFIX="$BUILD/toolchain" >/dev/null

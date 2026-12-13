@@ -81,7 +81,11 @@ Copy AmigaIDE/AmigaIDE.guide TO {ZIEL}AmigaIDE QUIET
 If NOT EXISTS {ZIEL}AmigaIDE/AmigaIDE.guide.info
   Copy AmigaIDE/AmigaIDE.guide.info TO {ZIEL}AmigaIDE QUIET
 EndIf
-Echo "  Handbuch kopiert."
+Copy AmigaIDE/AmigaIDE_english.guide TO {ZIEL}AmigaIDE QUIET
+If NOT EXISTS {ZIEL}AmigaIDE/AmigaIDE_english.guide.info
+  Copy AmigaIDE/AmigaIDE_english.guide.info TO {ZIEL}AmigaIDE QUIET
+EndIf
+Echo "  Handbuecher kopiert (deutsch und englisch / German and English)."
 
 Echo ""
 If NOT EXISTS LIBS:regex.library

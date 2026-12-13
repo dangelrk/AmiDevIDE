@@ -10,7 +10,8 @@ Erwartet die fertig übersetzte ide/amiga/bin/amigaide und baut daraus
 unter build/:
 
   amiga-dist/AmiDevIDE/        Installationsschublade
-      AmigaIDE/AmigaIDE        Programm (+ Icon), AmigaIDE.guide (+ Icon)
+      AmigaIDE/AmigaIDE        Programm (+ Icon), AmigaIDE.guide und
+                               AmigaIDE_english.guide (+ Icons)
       Install-AmiDevIDE(.shell), Uninstall-AmiDevIDE, ReadMe,
       LICENSE, THIRD-PARTY-NOTICES
   release/AmiDevIDE-<v>.lha    für GitHub, mit Version im Namen
@@ -18,7 +19,8 @@ unter build/:
   release/aminet-<v>/AmiDevIDE.lha + .readme   für Aminet, ohne Version
 
 Prüft vorher: Version zweiteilig (aide_version.h), $VER im Programm mit
-dieser Version und dem Datum, Handbuch (check-guide.py), keine @...@-
+dieser Version und dem Datum, Handbücher (check-guide.py, beide
+Sprachen gleich aufgebaut: guide-parity.py), keine @...@-
 Platzhalter mehr, Aminet-Readme (aminet-readme-check.awk), danach das
 Archiv mit "lha t", falls Lhasa installiert ist.
 
@@ -70,24 +72,31 @@ def main():
         die(f"{prog} trägt nicht \"{want.decode()}\" -- neu bauen "
             "(amigaide-m68k) oder --date angeben")
 
-    guide = os.path.join(ROOT, "ide/amiga/AmigaIDE.guide")
-    run([sys.executable, os.path.join(TOOLS, "check-guide.py"), guide])
-    if f"@$VER: AmigaIDE.guide {version} ".encode() not in open(guide, "rb").read():
-        die(f"AmigaIDE.guide: $VER-Zeile nennt nicht Version {version}")
+    guides = ("AmigaIDE.guide", "AmigaIDE_english.guide")
+    for g in guides:
+        path = os.path.join(ROOT, "ide/amiga", g)
+        run([sys.executable, os.path.join(TOOLS, "check-guide.py"), path])
+        if f"@$VER: {g} {version} ".encode() not in open(path, "rb").read():
+            die(f"{g}: $VER-Zeile nennt nicht Version {version}")
+    # both languages must have the same nodes and links
+    run([sys.executable, os.path.join(TOOLS, "guide-parity.py")]
+        + [os.path.join(ROOT, "ide/amiga", g) for g in guides])
 
     dist_top = os.path.join(BUILD, "amiga-dist")
     dist = os.path.join(dist_top, PROJECT)
     shutil.rmtree(dist_top, ignore_errors=True)
     os.makedirs(os.path.join(dist, "AmigaIDE"))
     shutil.copy2(prog, os.path.join(dist, "AmigaIDE", "AmigaIDE"))
-    # the copy in the archive carries the build date in its $VER line
-    gdata = open(guide, "rb").read()
-    gdata = re.sub(rb"^@\$VER: AmigaIDE\.guide \S+ \([^)]*\)",
-                   f"@$VER: AmigaIDE.guide {version} ({args.date})".encode(), gdata,
-                   count=1, flags=re.M)
-    with open(os.path.join(dist, "AmigaIDE", "AmigaIDE.guide"), "wb") as f:
-        f.write(gdata)
-    shutil.copystat(guide, os.path.join(dist, "AmigaIDE", "AmigaIDE.guide"))
+    # the copies in the archive carry the build date in their $VER line
+    for g in guides:
+        path = os.path.join(ROOT, "ide/amiga", g)
+        gdata = open(path, "rb").read()
+        gdata = re.sub(rb"^@\$VER: " + re.escape(g.encode()) + rb" \S+ \([^)]*\)",
+                       f"@$VER: {g} {version} ({args.date})".encode(), gdata,
+                       count=1, flags=re.M)
+        with open(os.path.join(dist, "AmigaIDE", g), "wb") as f:
+            f.write(gdata)
+        shutil.copystat(path, os.path.join(dist, "AmigaIDE", g))
     for f in ("Install-AmiDevIDE", "Install-AmiDevIDE.shell", "Uninstall-AmiDevIDE", "ReadMe"):
         s = open(os.path.join(INST, f), encoding="latin-1").read()
         s = (s.replace("@VERSION@", version).replace("@DATE@", args.date)

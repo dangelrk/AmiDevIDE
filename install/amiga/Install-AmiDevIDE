@@ -114,24 +114,45 @@
 ; Icons nur, wenn noch keine da sind (eigene Tooltypes bleiben)
 (if (= 0 (exists (tackon #appdir "AmigaIDE.info") (noreq)))
   (copyfiles (source "AmigaIDE/AmigaIDE.info") (dest #appdir)))
-(copyfiles
-  (prompt "Handbuch nach " #appdir " kopieren")
-  (help @copyfiles-help)
-  (source "AmigaIDE/AmigaIDE.guide")
-  (dest #appdir))
-(if (= 0 (exists (tackon #appdir "AmigaIDE.guide.info") (noreq)))
-  (copyfiles (source "AmigaIDE/AmigaIDE.guide.info") (dest #appdir)))
+; Handbuch: deutsch, englisch oder beide (Vorgabe nach der Workbench-Sprache)
+(set #sprache
+  (askchoice
+    (prompt "Handbuch in welcher Sprache?\n"
+            "Which language for the manual?")
+    (help "Deutsch: AmigaIDE.guide\n"
+          "English: AmigaIDE_english.guide\n"
+          "Beide / Both: beide Dateien / both files.\n\n"
+          "Die IDE selbst ist (noch) deutsch.\n"
+          "The IDE itself is in German (for now).\n\n"
+          @askchoice-help)
+    (choices "Deutsch" "English" "Beide / Both")
+    (default (if (= @language "deutsch") 0 1))))
+(procedure P_GUIDE
+  (copyfiles
+    (prompt "Handbuch nach " #appdir " kopieren")
+    (help @copyfiles-help)
+    (source (tackon "AmigaIDE" #guide))
+    (dest #appdir))
+  (if (= 0 (exists (tackon #appdir (cat #guide ".info")) (noreq)))
+    (copyfiles (source (tackon "AmigaIDE" (cat #guide ".info"))) (dest #appdir))))
+(if (<> #sprache 1) ((set #guide "AmigaIDE.guide") (P_GUIDE)))
+(if (<> #sprache 0) ((set #guide "AmigaIDE_english.guide") (P_GUIDE)))
 (if (= 0 (exists (cat #appdir ".info") (noreq)))
   (copyfiles (source "AmigaIDE.info") (dest #ziel)))
 (complete 90)
 
 (if (= 2 (exists "HELP:" (noreq)))
   (if (askbool
-        (prompt "Das Handbuch zusätzlich nach HELP: kopieren?")
+        (prompt "Das Handbuch zusätzlich nach HELP: kopieren?\n"
+                "Also copy the manual to HELP:?")
         (help "Dann findet es auch das Hilfe-System des Workbench. "
               "Es liegt in jedem Fall in der Schublade AmigaIDE.\n\n" @askbool-help)
         (default 0))
-    (copyfiles (source "AmigaIDE/AmigaIDE.guide") (dest "HELP:"))))
+    (
+      (if (<> #sprache 1)
+        (copyfiles (source "AmigaIDE/AmigaIDE.guide") (dest "HELP:")))
+      (if (<> #sprache 0)
+        (copyfiles (source "AmigaIDE/AmigaIDE_english.guide") (dest "HELP:"))))))
 (complete 100)
 
 (message "\nAmigaIDE ist installiert in\n" #appdir "\n\n"

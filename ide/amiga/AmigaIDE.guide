@@ -1,10 +1,10 @@
 @database AmigaIDE.guide
-@$VER: AmigaIDE.guide 0.6 (08.11.2026)
+@$VER: AmigaIDE.guide 0.7 (13.12.2026)
 @author "AmiDevIDE"
 @(c) "GPL-3.0"
 @node Main "AmigaIDE - Anleitung"
 
-                         @{b}AmigaIDE 0.6@{ub}
+                         @{b}AmigaIDE 0.7@{ub}
         Entwicklungsumgebung für vbcc, vasm, vlink und ACE BASIC
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
@@ -858,6 +858,14 @@ Besonderheiten gegenüber der Qt-Version auf dem PC:
 @node Geschichte "Versionsgeschichte"
 
 @{b}Versionsgeschichte@{ub}
+
+0.7 (13.12.2026)
+  - Der Hinweis im Versionsbereich (bis zu drei Zeilen) wurde
+    abgeschnitten oder vom nächsten Feld überdeckt. Behoben.
+  - Handbuch auch auf Englisch (AmigaIDE_english.guide). Der
+    Installer fragt, welche Sprache er installiert.
+  - Host-Toolchain (AmiDevIDE): AmiSSL-SDK 6.2 (OpenSSL 4) statt
+    AmiSSL 5.
 
 0.6 (19.11.2026)
   - Versionsverwaltung: Konflikte nach einem Merge anzeigen und

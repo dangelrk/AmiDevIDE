@@ -34,6 +34,12 @@ If EXISTS HELP:AmigaIDE.guide
     Delete HELP:AmigaIDE.guide#? QUIET
   EndIf
 EndIf
+If EXISTS HELP:AmigaIDE_english.guide
+  Ask "HELP:AmigaIDE_english.guide löschen? (y/n)"
+  If WARN
+    Delete HELP:AmigaIDE_english.guide#? QUIET
+  EndIf
+EndIf
 
 If EXISTS ENVARC:AmigaIDE
   Ask "Einstellungen (ENVARC:AmigaIDE) löschen? (y/n)"
