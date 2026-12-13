@@ -60,6 +60,7 @@ private slots:
     void onBuildFinished(bool success, bool stopped);
 
     void newProject();
+    void newProjectFromTemplate();
     void openProject();
     void openProjectAt(const QString &path);
     void saveProject();

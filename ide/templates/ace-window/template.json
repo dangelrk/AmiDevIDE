@@ -1,0 +1,28 @@
+{
+  "id": "ace-window",
+  "order": 7,
+  "name": {
+    "de": "ACE-BASIC-Fenster mit Menü",
+    "en": "ACE BASIC window with menu"
+  },
+  "description": {
+    "de": "Ein ACE-BASIC-Programm mit eigenem Fenster, Menü (Über, Beenden), Schließknopf und Mausklicks.",
+    "en": "An ACE BASIC program with its own window, a menu (About, Quit), the close gadget and mouse clicks."
+  },
+  "language": "basic",
+  "output": "executable",
+  "program": "wb",
+  "startup": "std",
+  "sdks": [
+    "ndk-3.2"
+  ],
+  "libraries": [],
+  "files": [
+    {
+      "from": "main.b",
+      "to": "src/main.b",
+      "source": true,
+      "open": true
+    }
+  ]
+}

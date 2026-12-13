@@ -1,0 +1,28 @@
+{
+  "id": "minimal-basic",
+  "order": 3,
+  "name": {
+    "de": "Leeres ACE-BASIC-Programm",
+    "en": "Minimal ACE BASIC program"
+  },
+  "description": {
+    "de": "Ein ACE-BASIC-Programm, das \"Hello, Amiga!\" ausgibt.",
+    "en": "An ACE BASIC program that prints \"Hello, Amiga!\"."
+  },
+  "language": "basic",
+  "output": "executable",
+  "program": "cli",
+  "startup": "std",
+  "sdks": [
+    "ndk-3.2"
+  ],
+  "libraries": [],
+  "files": [
+    {
+      "from": "main.b",
+      "to": "src/main.b",
+      "source": true,
+      "open": true
+    }
+  ]
+}

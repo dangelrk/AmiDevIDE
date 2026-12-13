@@ -1,0 +1,31 @@
+{
+  "id": "commodity",
+  "order": 6,
+  "name": {
+    "de": "Commodity (Hotkey)",
+    "en": "Commodity (hotkey)"
+  },
+  "description": {
+    "de": "Ein Commodity mit Hotkey, das sich mit Exchange ein- und ausschalten und beenden lässt. Tooltypes CX_PRIORITY und CX_POPKEY.",
+    "en": "A commodity with a hotkey that Exchange can enable, disable and remove. Tooltypes CX_PRIORITY and CX_POPKEY."
+  },
+  "language": "c",
+  "output": "executable",
+  "program": "wb",
+  "startup": "std",
+  "sdks": [
+    "ndk-3.2"
+  ],
+  "libraries": [
+    "vc",
+    "amiga"
+  ],
+  "files": [
+    {
+      "from": "main.c",
+      "to": "src/main.c",
+      "source": true,
+      "open": true
+    }
+  ]
+}

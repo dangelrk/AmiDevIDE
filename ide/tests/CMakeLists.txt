@@ -47,3 +47,8 @@ amigaide_add_test(tst_vcs tst_vcs.cpp)
 amigaide_add_test(tst_vcsrunner tst_vcsrunner.cpp)
 amigaide_add_test(tst_vcsgui tst_vcsgui.cpp)
 set_tests_properties(tst_vcsgui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+amigaide_add_test(tst_templates tst_templates.cpp)
+target_compile_definitions(tst_templates PRIVATE
+    TOOLCHAIN_ROOT="${AMIGAIDE_TOOLCHAIN_ROOT}"
+    AIDE_SOURCE_ROOT="${AMIGAIDE_ROOT}")

@@ -1,0 +1,42 @@
+{
+  "id": "shared-library",
+  "order": 8,
+  "name": {
+    "de": "Shared Library (.library)",
+    "en": "Shared library (.library)"
+  },
+  "description": {
+    "de": "Eine AmigaOS-Shared-Library mit Romtag, Init-Tabelle und Funktionstabelle, dazu ein Testprogramm (testprog.c, gehört nicht zum Projekt).",
+    "en": "An AmigaOS shared library with romtag, init table and function table, plus a test program (testprog.c, not part of the project)."
+  },
+  "language": "c",
+  "output": "sharedlibrary",
+  "program": "cli",
+  "startup": "std",
+  "sdks": [
+    "ndk-3.2"
+  ],
+  "libraries": [
+    "vc"
+  ],
+  "files": [
+    {
+      "from": "libstart.s",
+      "to": "src/libstart.s",
+      "source": true,
+      "open": false
+    },
+    {
+      "from": "library.c",
+      "to": "src/library.c",
+      "source": true,
+      "open": true
+    },
+    {
+      "from": "testprog.c",
+      "to": "testprog.c",
+      "source": false,
+      "open": false
+    }
+  ]
+}

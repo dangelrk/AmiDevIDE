@@ -1,0 +1,46 @@
+{
+  "id": "mui-app",
+  "order": 5,
+  "name": {
+    "de": "MUI-Programm",
+    "en": "MUI program"
+  },
+  "description": {
+    "de": "Ein Fenster mit Text, Eingabefeld und Knopf, ein Menü mit Über und Beenden, sauberes Aufräumen. Braucht MUI 3.8.",
+    "en": "A window with a text, a string gadget and a button, a menu with About and Quit, clean exit. Needs MUI 3.8."
+  },
+  "language": "c",
+  "output": "executable",
+  "program": "wb",
+  "startup": "std",
+  "stack": 16384,
+  "sdks": [
+    "ndk-3.2",
+    "mui-3.8"
+  ],
+  "libraries": [
+    "vc",
+    "amiga"
+  ],
+  "files": [
+    {
+      "from": "main.c",
+      "to": "src/main.c",
+      "source": true,
+      "open": true
+    },
+    {
+      "from": "muistubs.c",
+      "to": "src/muistubs.c",
+      "source": true,
+      "open": false
+    },
+    {
+      "from": "muistubs.h",
+      "to": "src/muistubs.h",
+      "source": false,
+      "header": true,
+      "open": false
+    }
+  ]
+}

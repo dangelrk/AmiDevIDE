@@ -57,7 +57,6 @@ set(AMIGAIDE_CORE_SOURCES
     index/IncludeGraph.cpp
     index/CSymbolParser.h
     index/CSymbolParser.cpp
-    ${AMIGAIDE_ROOT}/templates/templates.qrc
     project/ProjectTemplates.h
     project/ProjectTemplates.cpp
     help/AceQuickRef.h

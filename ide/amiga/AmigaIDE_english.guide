@@ -19,6 +19,7 @@ try it with copies of your data first; use at your own risk.
   @{" Setup                " link Einrichtung}  Assigns, User-Startup, first start
   @{" The main window      " link Hauptfenster}  Project tree, editor, output
   @{" Projects             " link Projekte}  New, open, save, files
+  @{" Project templates    " link Vorlagen}  New from template: ready starts
   @{" Project settings     " link Projekteinstellungen}  Compiler, linker, SDKs
   @{" Long file names      " link Dateinamen}  FFS stores only 30 characters
   @{" Custom SDKs          " link EigeneSDKs}  More SDKs with AmiDevSDK.json
@@ -279,6 +280,15 @@ or "Bestehende Datei hinzufügen" (Add existing file). vc.lib is
 already entered as a library, because practically every vbcc program
 needs it.
 
+Exception: if the output is set to Shared Library, OK writes the
+starter files of the "Shared library" template; the romtag and the
+function table must be there before anything links.
+
+@{u}Projekt > Neu aus Vorlage...  (Project > New from template...)@{uu}
+
+Like "Neu", but with ready sources to build on. See
+@{" Project templates " link Vorlagen}.
+
 @{u}Projekt > Öffnen...  (Amiga-O)  (Project > Open...)@{uu}
 
 Loads a .aproj. As with "Neu", unsaved changes are lost without a
@@ -330,6 +340,63 @@ Adding and removing change the project in memory only. Only
 
 Asks if there are unsaved changes. A running build finishes in the
 background.
+
+@endnode
+@node Vorlagen "Project templates"
+
+@{b}Project templates@{ub}
+
+A template is a small project that builds and runs: sources and
+matching settings. It is a start, not a finished program.
+
+@{u}Projekt > Neu aus Vorlage...  (Project > New from template...)@{uu}
+
+  1. A list of templates appears, below it the description of the
+     selected template. Choose a template and click OK.
+  2. Choose the directory for the project, as with @{" New " link Projekte}.
+  3. The @{" project settings " link Projekteinstellungen} open, already set
+     up by the template: language, output, type (CLI or
+     Workbench), startup, stack, SDKs and libraries. Everything
+     can still be changed. Fill in Name and Binary.
+  4. OK creates <Name>.aproj and writes the template's files into
+     the project directory (mostly into src/). An existing file is
+     never overwritten. "Abbrechen" (Cancel) creates nothing at all.
+
+In the Qt IDE the menu item is "New Project from Template...".
+"Neu" (New) still creates an empty project.
+
+In the template's files @NAME@, @BINARY@ and @DATE@ are replaced by
+the project name, the binary and today's date, so the $VER string is
+right from the start.
+
+@{u}The templates@{uu}
+
+  Minimal C program           prints "Hello, Amiga!"
+  Minimal assembler program   minstart.o, output through dos.library
+  Minimal ACE BASIC program   prints "Hello, Amiga!"
+  Shell command (ReadArgs)    ReadArgs, $VER, Ctrl-C, return 0/5/20
+  MUI program                 window, string gadget, button, menu
+                              About/Quit; needs MUI 3.8
+  Commodity (hotkey)          hotkey; Exchange enables, disables and
+                              removes it; tooltypes CX_PRIORITY,
+                              CX_POPKEY
+  ACE BASIC window with menu  own window, menu, mouse clicks
+  Shared library (.library)   romtag, init table and function table
+
+MUI program also brings src/muistubs.c and src/muistubs.h: the MUI
+3.8 SDK has no inline calls for vbcc.
+
+Shared library also writes testprog.c, a small program to try out
+the library. It is not part of the project and is compiled
+separately.
+
+@{u}For developers@{uu}
+
+The templates live in ide/templates/<id>/, each with a
+template.json. ide/core/tools/gen_templates.py embeds them into
+ide/core/src/aide_templates_data.c. The test tst_templates (ctest)
+checks that this file is current and builds every template with the
+toolchain.
 
 @endnode
 @node Projekteinstellungen "Project settings"
@@ -885,6 +952,18 @@ Differences from the Qt version on the PC:
 @node Geschichte "Version history"
 
 @{b}Version history@{ub}
+
+0.8
+  - Projekt > Neu aus Vorlage... (New from template): eight
+    templates from "Minimal C program" to "Shared library", see
+    @{" Project templates " link Vorlagen}.
+  - "Neu" (New) with output Shared Library now writes the starter
+    files here too (before only in the Qt IDE). Otherwise a new
+    project stays empty.
+  - The assembler starter now opens dos.library itself. The old
+    one did not link (_DOSBase and _LVOWrite were undefined).
+  - Developers: templates in ide/templates/, embedded by
+    gen_templates.py; ctest tst_templates builds every template.
 
 0.7 (13.12.2026)
   - The note in the version area (up to three lines) was cut off

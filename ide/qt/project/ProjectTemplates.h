@@ -2,24 +2,37 @@
 
 #include "Project.h"
 
-// Starter files for a new project.
+#include <QString>
+#include <QStringList>
+
+struct AideTemplate;
+
+// Starter files for a new project, from the templates in core/
+// (aide_templates.h; the files live under ide/templates/).
 //
-// New Project deliberately creates an empty project -- files come from
-// "Add New File to Project" -- and that is right for a program, where an
-// empty main.c is a fine starting point. It is not right for a shared
-// library: its romtag, init table and function-vector table are
-// boilerplate that has to be present and correct before anything links at
-// all, and the vector order defines the LVOs, so it cannot be generated
-// after the fact from the sources.
-//
-// The files are embedded as Qt resources (templates/templates.qrc), so
-// they travel with the binary rather than depending on an install path.
+// "New Project" deliberately creates an empty project -- files come from
+// "Add New File to Project". Only a shared library gets its starter files
+// even there: its romtag, init table and function-vector table have to be
+// present and correct before anything links at all, and the vector order
+// defines the LVOs. "New Project from Template..." offers every template.
 namespace ProjectTemplates {
 
-// Writes the starter files for `project`'s output kind into its directory
-// and adds them to project->sources. Existing files are never overwritten.
-// Does nothing when the kind has no template, or when the project already
-// has sources. Returns the relative paths actually created.
+// Sets language, output kind, program type, startup, SDKs and link
+// libraries from the template on `project` (before the settings dialog).
+void configure(Project *project, const AideTemplate *tpl);
+
+// Writes the template's files into the project's directory (never
+// overwriting) and lists its sources/headers/open files. Returns the
+// relative paths created; *ok (if given) is false if a file could not be
+// written.
+QStringList write(Project *project, const AideTemplate *tpl, bool *ok = nullptr);
+
+// The shared-library starter set for a project of that kind without
+// sources (the "New Project" case); does nothing otherwise.
 QStringList apply(Project *project);
+
+// Name and description for the UI (English: the Qt IDE speaks English).
+QString name(const AideTemplate *tpl);
+QString description(const AideTemplate *tpl);
 
 }

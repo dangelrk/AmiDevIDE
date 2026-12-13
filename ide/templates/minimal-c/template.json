@@ -1,0 +1,30 @@
+{
+  "id": "minimal-c",
+  "order": 1,
+  "name": {
+    "de": "Leeres C-Programm",
+    "en": "Minimal C program"
+  },
+  "description": {
+    "de": "Ein C-Programm, das \"Hello, Amiga!\" ausgibt. Der kleinste Anfang.",
+    "en": "A C program that prints \"Hello, Amiga!\". The smallest start."
+  },
+  "language": "c",
+  "output": "executable",
+  "program": "cli",
+  "startup": "std",
+  "sdks": [
+    "ndk-3.2"
+  ],
+  "libraries": [
+    "vc"
+  ],
+  "files": [
+    {
+      "from": "main.c",
+      "to": "src/main.c",
+      "source": true,
+      "open": true
+    }
+  ]
+}

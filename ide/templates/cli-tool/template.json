@@ -1,0 +1,31 @@
+{
+  "id": "cli-tool",
+  "order": 4,
+  "name": {
+    "de": "Shell-Befehl (ReadArgs)",
+    "en": "Shell command (ReadArgs)"
+  },
+  "description": {
+    "de": "Ein Befehl für die Shell: Argumente über ReadArgs, $VER-Zeile, Abbruch mit Ctrl-C und Rückgabewerte 0/5/20.",
+    "en": "A Shell command: arguments through ReadArgs, a $VER string, Ctrl-C to stop and return codes 0/5/20."
+  },
+  "language": "c",
+  "output": "executable",
+  "program": "cli",
+  "startup": "std",
+  "sdks": [
+    "ndk-3.2"
+  ],
+  "libraries": [
+    "vc",
+    "amiga"
+  ],
+  "files": [
+    {
+      "from": "main.c",
+      "to": "src/main.c",
+      "source": true,
+      "open": true
+    }
+  ]
+}

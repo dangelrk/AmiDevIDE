@@ -51,6 +51,12 @@
 #include <QTextDocument>
 
 #include <algorithm>
+#include "aide/aide_templates.h"
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QListWidget>
+#include <QVBoxLayout>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -249,6 +255,7 @@ void MainWindow::createActions()
 
     QMenu *projectMenu = menuBar()->addMenu(tr("&Project"));
     projectMenu->addAction(tr("&New Project..."), this, &MainWindow::newProject);
+    projectMenu->addAction(tr("New Project from &Template..."), this, &MainWindow::newProjectFromTemplate);
     projectMenu->addAction(tr("&Open Project..."), this, &MainWindow::openProject);
     projectMenu->addSeparator();
     projectMenu->addAction(tr("Add &Existing File to Project..."), this, &MainWindow::addExistingFileToProject);
@@ -961,6 +968,74 @@ void MainWindow::newProject()
     if (!created.isEmpty())
         statusBar()->showMessage(tr("Created %1 from the shared-library template.")
                                      .arg(created.join(QStringLiteral(", "))), 5000);
+}
+
+// Like newProject(), with a template chosen first: it presets language,
+// output kind, SDKs and libraries for the settings dialog, and its files
+// are written once the dialog is confirmed (never over an existing file).
+void MainWindow::newProjectFromTemplate()
+{
+    int count = 0;
+    const AideTemplate *all = aide_template_list(&count);
+    if (count == 0)
+        return;
+
+    QDialog pick(this);
+    pick.setWindowTitle(tr("New Project from Template"));
+    auto *layout = new QVBoxLayout(&pick);
+    auto *list = new QListWidget(&pick);
+    for (int i = 0; i < count; ++i)
+        list->addItem(ProjectTemplates::name(&all[i]));
+    auto *desc = new QLabel(&pick);
+    desc->setWordWrap(true);
+    desc->setMinimumHeight(desc->fontMetrics().height() * 3);
+    connect(list, &QListWidget::currentRowChanged, desc, [desc, all, count](int row) {
+        desc->setText(row >= 0 && row < count ? ProjectTemplates::description(&all[row]) : QString());
+    });
+    list->setCurrentRow(0);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &pick);
+    connect(buttons, &QDialogButtonBox::accepted, &pick, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &pick, &QDialog::reject);
+    connect(list, &QListWidget::itemDoubleClicked, &pick, &QDialog::accept);
+    layout->addWidget(new QLabel(tr("Template:"), &pick));
+    layout->addWidget(list);
+    layout->addWidget(desc);
+    layout->addWidget(buttons);
+    pick.resize(460, 360);
+    if (pick.exec() != QDialog::Accepted || list->currentRow() < 0)
+        return;
+    const AideTemplate *tpl = &all[list->currentRow()];
+
+    const QString dir = QFileDialog::getExistingDirectory(this, tr("New Project: Choose Directory"));
+    if (dir.isEmpty())
+        return;
+
+    Project project;
+    ProjectTemplates::configure(&project, tpl);
+
+    const QByteArray dirUtf8 = dir.toUtf8();
+    const bool longNamesBefore = aide_project_long_names(dirUtf8.constData()) != 0;
+    ProjectSettingsDialog dialog(project, longNamesBefore, this);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    project = dialog.resultProject();
+    if (dialog.longNames() != longNamesBefore)
+        aide_project_set_long_names(dirUtf8.constData(), dialog.longNames() ? 1 : 0);
+
+    const QString path = QDir(dir).absoluteFilePath(project.name + QStringLiteral(".aproj"));
+    project.setFilePathForTemplates(path);
+    bool ok = true;
+    const QStringList created = ProjectTemplates::write(&project, tpl, &ok);
+    if (!ok)
+        QMessageBox::warning(this, tr("New Project"), tr("Some template files could not be written."));
+
+    if (!project.save(path)) {
+        QMessageBox::warning(this, tr("New Project"), tr("Could not create project file:\n%1").arg(path));
+        return;
+    }
+    openProjectAt(path);
+    statusBar()->showMessage(tr("Created from the template \"%1\": %2")
+                                 .arg(ProjectTemplates::name(tpl), created.join(QStringLiteral(", "))), 5000);
 }
 
 void MainWindow::openProject()

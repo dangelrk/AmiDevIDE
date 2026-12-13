@@ -1,0 +1,30 @@
+{
+  "id": "minimal-asm",
+  "order": 2,
+  "name": {
+    "de": "Leeres Assembler-Programm",
+    "en": "Minimal assembler program"
+  },
+  "description": {
+    "de": "Ein Assembler-Programm mit minstart.o, das \"Hello, Amiga!\" über dos.library ausgibt.",
+    "en": "An assembler program using minstart.o that prints \"Hello, Amiga!\" through dos.library."
+  },
+  "language": "asm",
+  "output": "executable",
+  "program": "cli",
+  "startup": "minstart",
+  "sdks": [
+    "ndk-3.2"
+  ],
+  "libraries": [
+    "vc"
+  ],
+  "files": [
+    {
+      "from": "main.s",
+      "to": "src/main.s",
+      "source": true,
+      "open": true
+    }
+  ]
+}

@@ -1,8 +1,14 @@
 # AmigaOS shared library — working vbcc skeleton
 
-Groundwork for a "Shared library" project type. **Not yet wired into the
-IDE**: these two files build a valid `example.library` by hand, and are
-kept here so the template does not have to be rediscovered.
+The "Shared library" project template (`template.json`, id
+`shared-library`). It is wired into both IDEs: "Neu aus Vorlage..." /
+"New Project from Template..." offers it, and "Neu" / "New Project"
+writes these starter files whenever the output is a shared library.
+`libstart.s` and `library.c` become project sources; `testprog.c` is
+written next to the project but is not part of it. In the files,
+`@NAME@`, `@BINARY@` and `@DATE@` are replaced on creation. The files
+are embedded into the core by `ide/core/tools/gen_templates.py`, and
+`ctest -R tst_templates` builds the template with the toolchain.
 
 ## What it produces
 

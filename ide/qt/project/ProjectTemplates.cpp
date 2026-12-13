@@ -1,68 +1,62 @@
 #include "ProjectTemplates.h"
+#include "ProjectAide.h"
 
-#include <QDir>
-#include <QFile>
-#include <QFileInfo>
+#include "aide/aide_templates.h"
 
 namespace ProjectTemplates {
 
-namespace {
-
-struct TemplateFile {
-    const char *resource;   // path inside :/templates
-    const char *target;     // path inside the project, relative to its root
-    bool isSource;          // false -> written but not added to sources
-};
-
-// The shared-library starter set. testprog.c is written next to the
-// library but deliberately NOT added to sources: it is a separate program
-// that links against the finished library, not part of the library build.
-const TemplateFile kSharedLibrary[] = {
-    { ":/templates/shared-library/libstart.s", "src/libstart.s", true  },
-    { ":/templates/shared-library/library.c",  "src/library.c",  true  },
-    { ":/templates/shared-library/testprog.c", "testprog.c",     false },
-};
-
-bool writeResource(const QString &resource, const QString &absTarget)
+void configure(Project *project, const AideTemplate *tpl)
 {
-    if (QFile::exists(absTarget))
-        return false;
-    if (!QDir().mkpath(QFileInfo(absTarget).absolutePath()))
-        return false;
-
-    QFile in(resource);
-    if (!in.open(QFile::ReadOnly))
-        return false;
-
-    QFile out(absTarget);
-    if (!out.open(QFile::WriteOnly))
-        return false;
-
-    out.write(in.readAll());
-    return true;
+    if (!project || !tpl)
+        return;
+    AideProject a;
+    projectToAide(*project, &a);
+    aide_template_configure(tpl, &a);
+    aideToProject(a, project);
+    aide_project_free(&a);
 }
 
-} // namespace
+QStringList write(Project *project, const AideTemplate *tpl, bool *ok)
+{
+    QStringList created;
+    if (ok)
+        *ok = true;
+    if (!project || !tpl)
+        return created;
+
+    AideProject a;
+    AideStrList list;
+    projectToAide(*project, &a);
+    aide_strlist_init(&list);
+    const QByteArray root = project->projectRoot().toUtf8();
+    const int written = aide_template_write(tpl, &a, root.constData(), &list);
+    aideToProject(a, project);
+    for (size_t i = 0; i < list.count; ++i)
+        created << QString::fromUtf8(list.items[i]);
+    aide_strlist_free(&list);
+    aide_project_free(&a);
+    if (ok)
+        *ok = written != 0;
+    return created;
+}
 
 QStringList apply(Project *project)
 {
-    QStringList created;
-
     if (!project || !project->sources.isEmpty())
-        return created;
+        return {};
     if (project->output.kind != OutputKind::SharedLibrary)
-        return created;
+        return {};
+    return write(project, aide_template_find("shared-library"));
+}
 
-    for (const TemplateFile &tf : kSharedLibrary) {
-        const QString rel = QString::fromLatin1(tf.target);
-        if (!writeResource(QString::fromLatin1(tf.resource), project->absolutePath(rel)))
-            continue;
-        created << rel;
-        if (tf.isSource)
-            project->sources << SourceFile{ rel };
-    }
+QString name(const AideTemplate *tpl)
+{
+    return tpl ? QString::fromLatin1(tpl->nameEn) : QString();
+}
 
-    return created;
+QString description(const AideTemplate *tpl)
+{
+    return tpl ? QString::fromLatin1(tpl->descEn) : QString();
 }
 
 } // namespace ProjectTemplates

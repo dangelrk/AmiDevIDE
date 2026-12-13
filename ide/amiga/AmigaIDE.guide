@@ -16,6 +16,7 @@ zuerst mit Kopien der Daten ausprobieren; Benutzung auf eigene Gefahr.
   @{" Einrichtung          " link Einrichtung}  Assigns, User-Startup, erster Start
   @{" Das Hauptfenster     " link Hauptfenster}  Projektbaum, Editor, Ausgabe
   @{" Projekte             " link Projekte}  Neu, Öffnen, Speichern, Dateien
+  @{" Projektvorlagen      " link Vorlagen}  Neu aus Vorlage: fertige Anfänge
   @{" Projekteinstellungen " link Projekteinstellungen}  Compiler, Linker, SDKs
   @{" Lange Dateinamen     " link Dateinamen}  FFS speichert nur 30 Zeichen
   @{" Eigene SDKs          " link EigeneSDKs}  Weitere SDKs mit AmiDevSDK.json
@@ -268,6 +269,15 @@ Ein neues Projekt ist leer. Dateien kommen über  "Neue Datei" oder
 "Bestehende Datei hinzufügen" hinein. vc.lib ist als Bibliothek schon
 eingetragen, weil praktisch jedes vbcc-Programm sie braucht.
 
+Ausnahme: Steht die Ausgabe auf Shared Library, legt OK die
+Startdateien der Vorlage "Shared Library" an; Romtag und
+Funktionstabelle müssen da sein, bevor etwas linkt.
+
+@{u}Projekt > Neu aus Vorlage...@{uu}
+
+Wie "Neu", aber mit fertigen Quellen zum Weiterbauen. Siehe
+@{" Projektvorlagen " link Vorlagen}.
+
 @{u}Projekt > Öffnen...  (Amiga-O)@{uu}
 
 Lädt eine .aproj. Wie bei "Neu" gehen ungespeicherte Änderungen
@@ -317,6 +327,63 @@ Hinzufügen und Entfernen ändern das Projekt nur im Speicher. Erst
 
 Fragt nach, wenn es ungespeicherte Änderungen gibt. Ein laufender
 Build arbeitet im Hintergrund zu Ende.
+
+@endnode
+@node Vorlagen "Projektvorlagen"
+
+@{b}Projektvorlagen@{ub}
+
+Eine Vorlage ist ein kleines, lauffähiges Projekt: Quellen und
+passende Einstellungen. Es ist ein Anfang, kein fertiges Programm.
+
+@{u}Projekt > Neu aus Vorlage...@{uu}
+
+  1. Eine Liste der Vorlagen erscheint, darunter die Beschreibung
+     der markierten Vorlage. Vorlage wählen und OK.
+  2. Verzeichnis für das Projekt wählen, wie bei @{" Neu " link Projekte}.
+  3. Es öffnen sich die @{" Projekteinstellungen " link Projekteinstellungen},
+     schon nach der Vorlage eingestellt: Sprache, Ausgabe, Typ
+     (CLI oder Workbench), Startup, Stack, SDKs und Bibliotheken.
+     Alles lässt sich noch ändern. Name und Binary ausfüllen.
+  4. OK legt <Name>.aproj an und schreibt die Dateien der Vorlage
+     ins Projektverzeichnis (meist nach src/). Eine schon
+     vorhandene Datei wird nie überschrieben. Abbrechen legt gar
+     nichts an.
+
+In der Qt-IDE heißt der Menüpunkt "New Project from Template...".
+"Neu" legt weiterhin ein leeres Projekt an.
+
+In den Dateien der Vorlage werden @NAME@, @BINARY@ und @DATE@ durch
+Projektname, Binary und das heutige Datum ersetzt; so stimmt die
+$VER-Zeile von Anfang an.
+
+@{u}Die Vorlagen@{uu}
+
+  Leeres C-Programm           gibt "Hello, Amiga!" aus
+  Leeres Assembler-Programm   mit minstart.o, Ausgabe über dos.library
+  Leeres ACE-BASIC-Programm   gibt "Hello, Amiga!" aus
+  Shell-Befehl (ReadArgs)     ReadArgs, $VER, Ctrl-C, Rückgabe 0/5/20
+  MUI-Programm                Fenster, Eingabefeld, Knopf, Menü
+                              Über/Beenden; braucht MUI 3.8
+  Commodity (Hotkey)          Hotkey; Exchange schaltet ein, aus und
+                              beendet; Tooltypes CX_PRIORITY, CX_POPKEY
+  ACE-BASIC-Fenster mit Menü  eigenes Fenster, Menü, Mausklicks
+  Shared Library (.library)   Romtag, Init- und Funktionstabelle
+
+MUI-Programm bringt zusätzlich src/muistubs.c und src/muistubs.h mit:
+das SDK von MUI 3.8 hat keine Inline-Aufrufe für vbcc.
+
+Shared Library schreibt außerdem testprog.c, ein kleines Programm zum
+Ausprobieren der Library. Es gehört nicht zum Projekt und wird
+getrennt übersetzt.
+
+@{u}Für Entwickler@{uu}
+
+Die Vorlagen liegen in ide/templates/<id>/, jeweils mit einer
+template.json. ide/core/tools/gen_templates.py bettet sie in
+ide/core/src/aide_templates_data.c ein. Der Test tst_templates
+(ctest) prüft, ob diese Datei aktuell ist, und baut jede Vorlage mit
+der Toolchain.
 
 @endnode
 @node Projekteinstellungen "Projekteinstellungen"
@@ -858,6 +925,18 @@ Besonderheiten gegenüber der Qt-Version auf dem PC:
 @node Geschichte "Versionsgeschichte"
 
 @{b}Versionsgeschichte@{ub}
+
+0.8
+  - Projekt > Neu aus Vorlage...: acht Vorlagen von "Leeres
+    C-Programm" bis "Shared Library", siehe
+    @{" Projektvorlagen " link Vorlagen}.
+  - "Neu" mit Ausgabe Shared Library legt jetzt auch hier die
+    Startdateien an (bisher nur in der Qt-IDE). Sonst bleibt ein
+    neues Projekt leer.
+  - Das Assembler-Startprogramm öffnet dos.library jetzt selbst.
+    Das alte ließ sich nicht linken (_DOSBase und _LVOWrite fehlten).
+  - Entwickler: Vorlagen in ide/templates/, eingebettet von
+    gen_templates.py; ctest tst_templates baut jede Vorlage.
 
 0.7 (13.12.2026)
   - Der Hinweis im Versionsbereich (bis zu drei Zeilen) wurde

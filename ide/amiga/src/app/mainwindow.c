@@ -109,6 +109,7 @@ typedef ULONG IPTR;
 #include "aide/aide_icon.h"
 #include "aide/aide_reindent.h"
 #include "vcs/vcspanel.h"
+#include "aide/aide_templates.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -155,6 +156,7 @@ typedef ULONG IPTR;
 #define ID_REMOVE_FILE        33
 #define ID_CHECK_SDKS         35
 #define ID_VCS_GUI            36
+#define ID_NEW_FROM_TEMPLATE  37
 
 #define AIDE_MAX_PATH 256
 
@@ -195,6 +197,9 @@ static char g_newProjectDir[AIDE_MAX_PATH];
  * the settings removes it again (only if still empty -- DeleteFile()
  * refuses a drawer with anything in it). */
 static int g_newProjectDirCreated;
+/* Set by do_new_project_from_template(): its files are written once the
+ * settings window closes via OK (finish_new_project_save()). */
+static const AideTemplate *g_newProjectTemplate;
 #define AIDE_WINDOW_TITLE_BASE "AmigaIDE [Build " __DATE__ " " __TIME__ "]"
 
 static AideToolchainConfig g_toolchain;
@@ -496,57 +501,16 @@ static void ensure_parent_dir(const char *absPath)
     }
 }
 
-/* Minimal starter content for a brand-new project's main source, written
- * at first-save time (see ensure_project_source_files_exist()) -- until
- * then aide_project_create_minimal_c() only lists "src/main.c" in
- * g_project.sources without the file existing on disk. Verbatim from
- * qt/project/NewProjectWizard.cpp's kMinimalCSource/kMinimalAsmSource,
- * so a project created on either side starts from the same template. */
-static const char kMinimalCSource[] =
-    "#include <exec/types.h>\n"
-    "#include <stdio.h>\n"
-    "\n"
-    "int main(void)\n"
-    "{\n"
-    "    printf(\"Hello, Amiga!\\n\");\n"
-    "    return 0;\n"
-    "}\n";
-
-static const char kMinimalAsmSource[] =
-    "; Minimal minstart.o CLI program: prints a message via dos.library and exits.\n"
-    "\tinclude\texec/types.i\n"
-    "\tinclude\tdos/dos.i\n"
-    "\txdef\t_main\n"
-    "\txref\t_DOSBase\n"
-    "\n"
-    "_main:\n"
-    "\tmovem.l\td2-d7/a2-a6,-(sp)\n"
-    "\n"
-    "\tmove.l\t_DOSBase,a6\n"
-    "\tlea\tmessage(pc),a0\n"
-    "\tmoveq\t#msgEnd-message,d1\n"
-    "\tmove.l\ta0,d2\n"
-    "\tjsr\t_LVOWrite(a6)\n"
-    "\n"
-    "\tmovem.l\t(sp)+,d2-d7/a2-a6\n"
-    "\tmoveq\t#0,d0\n"
-    "\trts\n"
-    "\n"
-    "message:\n"
-    "\tdc.b\t\"Hello, Amiga!\", 10\n"
-    "msgEnd:\n"
-    "\teven\n";
-
-static const char kMinimalBasicSource[] =
-    "REM Minimal ACE BASIC program.\n"
-    "DEFINT a-z\n"
-    "\n"
-    "PRINT \"Hello, Amiga!\"\n";
-
+/* Starter content for a listed but missing source, written at first-save
+ * time (see ensure_project_source_files_exist()): the "minimal-*"
+ * templates of core/ (aide_templates.h), the same files the Qt IDE and
+ * "Neu aus Vorlage..." use. */
 static void write_template_source_if_missing(const char *absPath)
 {
     const char *dot;
-    const char *content;
+    const AideTemplate *t;
+    char *content;
+    size_t len = 0;
     FILE *f;
 
     if (aide_fs_exists(absPath))
@@ -554,18 +518,24 @@ static void write_template_source_if_missing(const char *absPath)
 
     dot = strrchr(absPath, '.');
     if (dot && strcmp(dot, ".s") == 0)
-        content = kMinimalAsmSource;
+        t = aide_template_find("minimal-asm");
     else if (dot && (aide_str_ieq(dot, ".b") || aide_str_ieq(dot, ".bas")))
-        content = kMinimalBasicSource;
+        t = aide_template_find("minimal-basic");
     else
-        content = kMinimalCSource;
+        t = aide_template_find("minimal-c");
+    if (!t || t->fileCount < 1)
+        return;
+    content = aide_template_expand(&t->files[0], g_project.name, g_project.output.binary, NULL, &len);
+    if (!content)
+        return;
 
     ensure_parent_dir(absPath);
     f = fopen(absPath, "wb");
     if (f) {
-        fwrite(content, 1, strlen(content), f);
+        fwrite(content, 1, len, f);
         fclose(f);
     }
+    free(content);
 }
 
 static void ensure_project_source_files_exist(void)
@@ -1549,6 +1519,19 @@ static void finish_new_project_save(void)
     aprojPath[sizeof(aprojPath) - 1] = '\0';
     AddPart((STRPTR)aprojPath, (STRPTR)aprojName, (ULONG)sizeof(aprojPath));
 
+    /* the template's files; for a shared library without sources from
+     * "Neu" its starter set, as in the Qt IDE (the romtag and vector table
+     * must be there before anything links) */
+    {
+        const AideTemplate *t = g_newProjectTemplate;
+        if (!t && g_project.output.kind == AIDE_OUTPUT_SHARED_LIBRARY && g_project.sources.count == 0)
+            t = aide_template_find("shared-library");
+        g_newProjectTemplate = NULL;
+        if (t && !aide_template_write(t, &g_project, g_newProjectDir, NULL))
+            MUI_Request(g_app, g_window, 0, "AmigaIDE", "_OK",
+                        "Nicht alle Dateien der Vorlage lie\337en sich schreiben.");
+    }
+
     if (!aide_project_save(&g_project, aprojPath)) {
         MUI_Request(g_app, g_window, 0, "AmigaIDE", "_OK",
                     "Konnte Projekt nicht anlegen:\n%s", aprojPath);
@@ -1579,6 +1562,7 @@ static void do_new_project(void)
     if (!ask_new_project_dir(dir, sizeof(dir), &created))
         return;
     g_newProjectDirCreated = created;
+    g_newProjectTemplate = NULL;   /* an earlier "Neu aus Vorlage..." left open */
 
     set_status("Neues Projekt...");
 
@@ -1609,6 +1593,125 @@ static void do_new_project(void)
     /* Save happens only once this closes via OK -- see
      * finish_new_project_save() and its dispatch in the main loop's
      * default case; Cancel just drops g_newProjectAwaitingSave. */
+    settingswindow_set_long_names(aide_project_long_names(g_newProjectDir));
+    settingswindow_show(&g_project);
+    set_status("Projekteinstellungen: Name/Binary festlegen, dann OK");
+}
+
+/* Picks a template in a small window: list on top, its description
+ * below. Returns NULL on Cancel. */
+static const AideTemplate *pick_template(void)
+{
+    static const char *names[32];
+    int n = 0, i;
+    const AideTemplate *all = aide_template_list(&n);
+    Object *win, *list, *desc, *ok, *cancel;
+    const AideTemplate *chosen = NULL;
+    ULONG sigs = 0;
+    int done = 0, quit = 0;
+
+    if (n > 31) n = 31;
+    for (i = 0; i < n; ++i)
+        names[i] = all[i].nameDe;
+    names[n] = NULL;
+
+    win = WindowObject,
+        MUIA_Window_Title, "Neues Projekt aus Vorlage",
+        MUIA_Window_ID, MAKE_ID('T', 'P', 'L', 'W'),
+        WindowContents, VGroup,
+            Child, ListviewObject,
+                MUIA_Listview_List, list = ListObject, InputListFrame,
+                    MUIA_List_SourceArray, names,
+                    MUIA_List_Active, 0,
+                End,
+            End,
+            Child, desc = TextObject, TextFrame,
+                MUIA_Text_SetMin, FALSE,
+                MUIA_Text_Contents, n > 0 ? all[0].descDe : "",
+                MUIA_FixHeightTxt, "\n\n\n",
+            End,
+            Child, HGroup,
+                Child, ok = SimpleButton("_Weiter"),
+                Child, HSpace(0),
+                Child, cancel = SimpleButton("_Abbrechen"),
+            End,
+        End,
+    End;
+    if (!win)
+        return NULL;
+    DoMethod(g_app, OM_ADDMEMBER, win);
+    DoMethod(win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE, g_app, 2, MUIM_Application_ReturnID, 902);
+    DoMethod(cancel, MUIM_Notify, MUIA_Pressed, FALSE, g_app, 2, MUIM_Application_ReturnID, 902);
+    DoMethod(ok, MUIM_Notify, MUIA_Pressed, FALSE, g_app, 2, MUIM_Application_ReturnID, 901);
+    DoMethod(list, MUIM_Notify, MUIA_Listview_DoubleClick, TRUE, g_app, 2, MUIM_Application_ReturnID, 901);
+    DoMethod(list, MUIM_Notify, MUIA_List_Active, MUIV_EveryTime, g_app, 2, MUIM_Application_ReturnID, 903);
+    set(win, MUIA_Window_Open, TRUE);
+    set(win, MUIA_Window_ActiveObject, list);
+
+    while (!done) {
+        LONG id = (LONG)DoMethod(g_app, MUIM_Application_NewInput, &sigs);
+        LONG active = -1;
+        switch (id) {
+        case 901:
+            get(list, MUIA_List_Active, &active);
+            if (active >= 0 && active < n)
+                chosen = &all[active];
+            done = 1;
+            break;
+        case MUIV_Application_ReturnID_Quit:
+            quit = 1;
+            done = 1;
+            break;
+        case 902:
+            done = 1;
+            break;
+        case 903:
+            get(list, MUIA_List_Active, &active);
+            set(desc, MUIA_Text_Contents, active >= 0 && active < n ? all[active].descDe : "");
+            break;
+        default:
+            break;
+        }
+        if (!done && sigs)
+            sigs = Wait(sigs);
+    }
+    set(win, MUIA_Window_Open, FALSE);
+    DoMethod(g_app, OM_REMMEMBER, win);
+    MUI_DisposeObject(win);
+    /* Quit while the picker was open: hand it on to the main loop */
+    if (quit)
+        DoMethod(g_app, MUIM_Application_ReturnID, MUIV_Application_ReturnID_Quit);
+    return chosen;
+}
+
+/* "Neu aus Vorlage...": template first, then the same as "Neu"; the
+ * template presets language, output, SDKs and libraries in the settings
+ * window, and its files are written when that closes via OK. */
+static void do_new_project_from_template(void)
+{
+    char dir[AIDE_MAX_PATH];
+    int created;
+    const AideTemplate *t = pick_template();
+
+    if (!t)
+        return;
+    if (!ask_new_project_dir(dir, sizeof(dir), &created))
+        return;
+    g_newProjectDirCreated = created;
+    set_status("Neues Projekt aus Vorlage...");
+
+    aide_project_free(&g_project);
+    aide_project_init(&g_project);
+    aide_template_configure(t, &g_project);
+    editor_clear();
+    g_projectRoot[0] = '\0';
+    g_projectFile[0] = '\0';
+
+    strncpy(g_newProjectDir, dir, sizeof(g_newProjectDir) - 1);
+    g_newProjectDir[sizeof(g_newProjectDir) - 1] = '\0';
+    g_newProjectAwaitingSave = 1;
+    g_newProjectTemplate = t;
+
     settingswindow_set_long_names(aide_project_long_names(g_newProjectDir));
     settingswindow_show(&g_project);
     set_status("Projekteinstellungen: Name/Binary festlegen, dann OK");
@@ -3252,6 +3355,7 @@ static void do_format_current_file(void)
 static struct NewMenu MenuData[] = {
     { NM_TITLE, "Projekt", 0, 0, 0, (APTR)0 },
     { NM_ITEM,  "Neu...",     "N", 0, 0, (APTR)ID_NEW_PROJECT },
+    { NM_ITEM,  "Neu aus Vorlage...", 0, 0, 0, (APTR)ID_NEW_FROM_TEMPLATE },
     { NM_ITEM,  "\326ffnen...", "O", 0, 0, (APTR)ID_OPEN_PROJECT },
     { NM_ITEM,  "Speichern",  "S", 0, 0, (APTR)ID_SAVE },
     { NM_ITEM,  "Neue Datei", 0, 0, 0, (APTR)0 },
@@ -3809,6 +3913,9 @@ int mainwindow_run(void)
         case ID_NEW_PROJECT:
             do_new_project();
             break;
+        case ID_NEW_FROM_TEMPLATE:
+            do_new_project_from_template();
+            break;
         case ID_OPEN_PROJECT:
             do_open_project();
             break;
@@ -3972,6 +4079,7 @@ int mainwindow_run(void)
                  * g_project is already the fresh empty one do_new_project()
                  * built and g_projectRoot/g_projectFile are already "",
                  * so there's nothing further to undo here. */
+                g_newProjectTemplate = NULL;
                 if (g_newProjectAwaitingSave) {
                     g_newProjectAwaitingSave = 0;
                     if (g_newProjectDirCreated)
