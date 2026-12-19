@@ -26,6 +26,7 @@ Contents of this drawer
   Install-AmiDevIDE.shell  the same without the Installer:
                              Execute Install-AmiDevIDE.shell [ZIEL=Work:]
   Uninstall-AmiDevIDE      removes AmigaIDE again
+  Icons/                   program icons for 640x512 and in colour (RTG)
   LICENSE                  GNU General Public License 3
   THIRD-PARTY-NOTICES      license of Parson (JSON parser, MIT)
 
@@ -88,6 +89,7 @@ Inhalt dieser Schublade
   Install-AmiDevIDE.shell  dasselbe ohne Installer:
                              Execute Install-AmiDevIDE.shell [ZIEL=Work:]
   Uninstall-AmiDevIDE      entfernt AmigaIDE wieder
+  Icons/                   Programm-Icons für 640x512 und in Farbe (RTG)
   LICENSE                  GNU General Public License 3
   THIRD-PARTY-NOTICES      Lizenz von Parson (JSON-Parser, MIT)
 

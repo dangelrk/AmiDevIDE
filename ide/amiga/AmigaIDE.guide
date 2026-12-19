@@ -188,6 +188,19 @@ Beim ersten F1 oder F2 legt AmigaIDE neben dem Programm ein
 Verzeichnis cache/ an. Darin liegt der Autodoc-Index, damit er nur
 beim ersten Mal gebaut werden muss.
 
+@{b}Icons für andere Auflösungen@{ub}
+
+Die Programm-Icons sind für 640x256 gezeichnet. Andere Fassungen
+liegen in der Schublade Icons:
+
+  Icons/640x512   vier Farben, für Interlace und Grafikkarte
+  Icons/RTG       in Farbe, ab OS 3.5 (icon.library 44)
+
+Zum Austauschen über das vorhandene Icon kopieren, zum Beispiel:
+
+  Copy Icons/RTG/AmigaIDE.info Work:AmigaIDE/
+
+Eigene Tooltypes und die Position des alten Icons gehen dabei verloren.
 @endnode
 @node Hauptfenster "Das Hauptfenster"
 
