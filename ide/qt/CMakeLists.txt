@@ -130,7 +130,18 @@ target_compile_definitions(amigaide_core PRIVATE
 target_link_libraries(amigaide_core PUBLIC Qt6::Widgets Qt6::Concurrent aide_core)
 amigaide_set_warnings(amigaide_core)
 
-add_executable(amigaide MACOSX_BUNDLE main.cpp)
+add_executable(amigaide MACOSX_BUNDLE main.cpp icons/icons.qrc)
+
+# Program icon (icons/, made by tools/release/mkappicon.py)
+if(WIN32)
+    target_sources(amigaide PRIVATE icons/amigaide.rc)
+    # windres looks for the .ico in the include paths, not next to the .rc
+    target_include_directories(amigaide PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/icons)
+elseif(APPLE)
+    set(AMIGAIDE_ICNS "${CMAKE_CURRENT_SOURCE_DIR}/icons/amigaide.icns")
+    set_source_files_properties("${AMIGAIDE_ICNS}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(amigaide PRIVATE "${AMIGAIDE_ICNS}")
+endif()
 target_link_libraries(amigaide PRIVATE amigaide_core)
 amigaide_set_warnings(amigaide)
 
@@ -144,6 +155,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 
 set_target_properties(amigaide PROPERTIES
     MACOSX_BUNDLE_BUNDLE_NAME "AmigaIDE"
+    MACOSX_BUNDLE_ICON_FILE amigaide.icns
     MACOSX_BUNDLE_GUI_IDENTIFIER "org.amigaide.AmigaIDE"
     MACOSX_BUNDLE_BUNDLE_VERSION "${AMIGAIDE_BUNDLE_VERSION}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${AMIGAIDE_BUNDLE_VERSION}"

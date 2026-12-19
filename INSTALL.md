@@ -460,6 +460,18 @@ Auf macOS wird `AmigaIDE.app` per `macdeployqt` gebündelt und nach
 `toolchain/bin/AmigaIDE.app` kopiert; `toolchain/bin/amigaide` ist ein
 Startskript dafür. Die IDE findet die Toolchain über ihren eigenen Ort.
 
+Die Programmsymbole liegen fertig unter `ide/qt/icons/`: `.icns` (macOS),
+`.ico` mit `.rc` (Windows, landet in der `.exe`), `png/` und `.desktop`
+(Linux). Nach einer Änderung an der `.svg` erzeugt `tools/release/mkappicon.py`
+sie neu (nur macOS, Python mit Pillow).
+
+Startmenü-Eintrag unter Linux (`toolchain/bin` muss im `PATH` liegen):
+
+```sh
+install -Dm644 ide/qt/icons/amigaide.desktop ~/.local/share/applications/amigaide.desktop
+install -Dm644 ide/qt/icons/png/amigaide-256.png ~/.local/share/icons/hicolor/256x256/apps/amigaide.png
+```
+
 ### 6.8 MUI-IDE für den Amiga cross-kompilieren (optional)
 
 Braucht NDK 3.2, MUI 3.8, `sdk/MCC` und `sdk/reqtools`; alle vier installiert

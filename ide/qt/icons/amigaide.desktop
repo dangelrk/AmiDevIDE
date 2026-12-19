@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AmigaIDE
+GenericName=IDE
+Comment=Development environment for the Amiga
+Comment[de]=Entwicklungsumgebung für den Amiga
+Exec=amigaide
+Icon=amigaide
+Terminal=false
+Categories=Qt;Development;IDE;

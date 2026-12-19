@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="AmigaIDE">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <!-- Copyright (C) 2026 Ronny Krueger -->
+  <!-- vereinfachte Fassung bis 32 Pixel -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3766"/>
+      <stop offset="1" stop-color="#141b33"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="0" y2="650">
+      <stop offset="0" stop-color="#7cb8ff"/>
+      <stop offset=".45" stop-color="#3c7fe0"/>
+      <stop offset="1" stop-color="#2050a8"/>
+    </linearGradient>
+    <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f7fa"/>
+      <stop offset="1" stop-color="#b4bac8"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+  <g>
+    <rect x="206" y="170" width="612" height="520" rx="44" fill="#eceef3"/>
+    <rect x="262" y="226" width="500" height="408" rx="12" fill="url(#blue)"/>
+    <rect x="156" y="730" width="712" height="116" rx="36" fill="#eceef3"/>
+    <rect x="220" y="768" width="584" height="40" fill="#39456b"/>
+  </g>
+  <path fill="#fff" fill-rule="evenodd" transform="translate(396 270) scale(1.5) skewX(-10)" d="M78 0 H136 L186 198 H212 V220 H112 V198 H132 L121 152 H66 L52 198 H74 V220 H0 V198 H24 Z M73 130 H116 L98 56 Z"/>
+</svg>

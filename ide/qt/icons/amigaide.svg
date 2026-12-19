@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="AmigaIDE">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <!-- Copyright (C) 2026 Ronny Krueger -->
+  <!-- Computer mit Quelltext und dem Amiga-A -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3766"/>
+      <stop offset="1" stop-color="#141b33"/>
+    </linearGradient>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="0" y1="232" x2="0" y2="566">
+      <stop offset="0" stop-color="#7cb8ff"/>
+      <stop offset=".45" stop-color="#3c7fe0"/>
+      <stop offset="1" stop-color="#2050a8"/>
+    </linearGradient>
+    <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f7fa"/>
+      <stop offset="1" stop-color="#b4bac8"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+  <rect x="252" y="188" width="520" height="440" rx="34" fill="url(#case)" stroke="#0d1530" stroke-width="14"/>
+  <rect x="296" y="232" width="432" height="344" rx="20" fill="#0d1530"/>
+  <rect x="308" y="244" width="408" height="320" rx="12" fill="url(#blue)"/>
+  <g fill="#fff" fill-opacity=".9">
+    <rect x="336" y="278" width="96" height="18" rx="9"/>
+    <rect x="360" y="322" width="108" height="18" rx="9"/>
+    <rect x="360" y="366" width="70" height="18" rx="9"/>
+    <rect x="384" y="410" width="64" height="18" rx="9"/>
+    <rect x="360" y="454" width="84" height="18" rx="9"/>
+    <rect x="336" y="498" width="60" height="18" rx="9"/>
+  </g>
+  <path fill="#fff" fill-rule="evenodd" transform="translate(494 296) scale(1.0) skewX(-10)" d="M78 0 H136 L186 198 H212 V220 H112 V198 H132 L121 152 H66 L52 198 H74 V220 H0 V198 H24 Z M73 130 H116 L98 56 Z"/>
+  <rect x="180" y="640" width="664" height="190" rx="34" fill="url(#case)" stroke="#0d1530" stroke-width="14"/>
+  <g fill="#39456b">
+    <rect x="222" y="672" width="37" height="30" rx="7"/>
+    <rect x="271" y="672" width="37" height="30" rx="7"/>
+    <rect x="320" y="672" width="37" height="30" rx="7"/>
+    <rect x="369" y="672" width="37" height="30" rx="7"/>
+    <rect x="418" y="672" width="37" height="30" rx="7"/>
+    <rect x="467" y="672" width="37" height="30" rx="7"/>
+    <rect x="516" y="672" width="37" height="30" rx="7"/>
+    <rect x="565" y="672" width="37" height="30" rx="7"/>
+    <rect x="614" y="672" width="37" height="30" rx="7"/>
+    <rect x="663" y="672" width="37" height="30" rx="7"/>
+    <rect x="712" y="672" width="37" height="30" rx="7"/>
+    <rect x="761" y="672" width="37" height="30" rx="7"/>
+    <rect x="234" y="716" width="37" height="30" rx="7"/>
+    <rect x="283" y="716" width="37" height="30" rx="7"/>
+    <rect x="332" y="716" width="37" height="30" rx="7"/>
+    <rect x="381" y="716" width="37" height="30" rx="7"/>
+    <rect x="430" y="716" width="37" height="30" rx="7"/>
+    <rect x="479" y="716" width="37" height="30" rx="7"/>
+    <rect x="528" y="716" width="37" height="30" rx="7"/>
+    <rect x="577" y="716" width="37" height="30" rx="7"/>
+    <rect x="626" y="716" width="37" height="30" rx="7"/>
+    <rect x="675" y="716" width="37" height="30" rx="7"/>
+    <rect x="724" y="716" width="37" height="30" rx="7"/>
+    <rect x="222" y="760" width="86" height="30" rx="7"/>
+    <rect x="320" y="760" width="384" height="30" rx="7"/>
+    <rect x="716" y="760" width="86" height="30" rx="7" fill="#f29b26"/>
+  </g>
+</svg>
