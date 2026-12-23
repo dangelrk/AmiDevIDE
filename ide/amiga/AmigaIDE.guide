@@ -1,10 +1,10 @@
 @database AmigaIDE.guide
-@$VER: AmigaIDE.guide 0.8 (13.12.2026)
+@$VER: AmigaIDE.guide 0.9 (23.12.2026)
 @author "AmiDevIDE"
 @(c) "GPL-3.0"
 @node Main "AmigaIDE - Anleitung"
 
-                         @{b}AmigaIDE 0.7@{ub}
+                         @{b}AmigaIDE 0.9@{ub}
         Entwicklungsumgebung für vbcc, vasm, vlink und ACE BASIC
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
@@ -938,6 +938,11 @@ Besonderheiten gegenüber der Qt-Version auf dem PC:
 @node Geschichte "Versionsgeschichte"
 
 @{b}Versionsgeschichte@{ub}
+
+0.9 (23.12.2026)
+  - Eigenes Icon für AmigaIDE, dazu Fassungen für 640x512 und in
+    Farbe (Schublade Icons).
+  - Qt-IDE: eigenes Programmsymbol unter macOS, Windows und Linux.
 
 0.8 (13.12.2026)
   - Projekt > Neu aus Vorlage...: acht Vorlagen von "Leeres

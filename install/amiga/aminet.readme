@@ -67,6 +67,9 @@ The user interface is German for now; localization is planned.
 
 History
 -------
+0.9  own program icon, plus versions for 640x512 and in colour (drawer
+     Icons)
+0.8  new projects from eight templates; assembler starter links again
 0.7  the note in the version area (up to three lines) is no longer
      cut off; manual also in English, the installer asks which
      language to install; host toolchain: AmiSSL SDK 6.2

@@ -1,10 +1,10 @@
 @database AmigaIDE_english.guide
-@$VER: AmigaIDE_english.guide 0.8 (13.12.2026)
+@$VER: AmigaIDE_english.guide 0.9 (23.12.2026)
 @author "AmiDevIDE"
 @(c) "GPL-3.0"
 @node Main "AmigaIDE - Manual"
 
-                         @{b}AmigaIDE 0.7@{ub}
+                         @{b}AmigaIDE 0.9@{ub}
        Development environment for vbcc, vasm, vlink and ACE BASIC
 
 The programs' user interface is in German. This manual quotes their
@@ -965,6 +965,11 @@ Differences from the Qt version on the PC:
 @node Geschichte "Version history"
 
 @{b}Version history@{ub}
+
+0.9 (23.12.2026)
+  - Own icon for AmigaIDE, plus versions for 640x512 and in colour
+    (drawer Icons).
+  - Qt IDE: own program icon on macOS, Windows and Linux.
 
 0.8 (13.12.2026)
   - Projekt > Neu aus Vorlage... (New from template): eight
