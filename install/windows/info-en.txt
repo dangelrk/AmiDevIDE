@@ -1,0 +1,11 @@
+﻿AmigaIDE is installed.
+
+To compile programs the IDE also needs a toolchain (vbcc, vasm, vlink, NDK). For licensing reasons it cannot be included. It is built once from source; see INSTALL.md (in German) or the README:
+
+https://github.com/dangelrk/AmiDevIDE
+
+Then enter the "toolchain" folder in the IDE under "Options > Settings". Projects can be edited without a toolchain.
+
+Version control also needs AmiVCS:
+
+https://github.com/dangelrk/AmiVCS/releases

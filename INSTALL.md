@@ -217,7 +217,23 @@ Binaries ihre normalen Namen behalten) gebaut, vlink mit `-include io.h`
 gcc Patch 0014 (`-Wformat-overflow` nur als Warnung). FS-UAE wird unter
 `C:\Program Files\FS-UAE\Windows\x86-64\fs-uae.exe` (bzw. den anderen in
 `emulator/acd_emu.py` gelisteten Pfaden) oder im `PATH` gesucht. Nach dem
-Bauen der IDE muss `windeployqt` von Hand laufen (siehe `ide/cmake/Deploy.cmake`).
+Bauen der IDE muss `windeployqt` von Hand laufen (siehe `ide/cmake/Deploy.cmake`);
+der Installer erledigt das selbst.
+
+**Windows-Installer:** Fertig gibt es die Qt-IDE als
+`AmiDevIDE-Setup-<version>.exe`, ohne Toolchain (die darf nicht weitergegeben
+werden und wird wie unten beschrieben gebaut; danach in der IDE unter
+*Options ▸ Settings* eintragen). Selbst bauen, nach `cmake --build build` mit
+demselben `PATH`; gebraucht wird [Inno Setup 7](https://jrsoftware.org/isinfo.php):
+
+```sh
+sh install/windows/make_setup.sh      # -> build/release/AmiDevIDE-Setup-<version>.exe
+```
+
+Startmenü- und Desktop-Symbol sind wählbar. Ohne Adminrechte wird für den
+aktuellen Benutzer installiert. Beim Deinstallieren bleiben Projekte,
+Einstellungen und Toolchain erhalten. Alles in einem Schritt, samt Qt-IDE:
+`scripts/windows/build_all.sh AmiDevIDE` aus dem Schwesterprojekt AmiCloud.
 
 ---
 
