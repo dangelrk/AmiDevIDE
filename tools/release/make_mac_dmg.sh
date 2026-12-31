@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # AmigaIDE (Qt) for macOS as a .dmg: Release build of the Qt IDE alone
 # (no toolchain bootstrap, no tests, no MUI build), macdeployqt (Qt
 # frameworks into the bundle), ad-hoc signature (an arm64 program does not

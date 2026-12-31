@@ -1,6 +1,6 @@
 ; $VER: Install-AmiDevIDE @VERSION@ (@DATE@)
 ; Installer-Skript für AmigaIDE (AmiDevIDE), AmigaOS 3.x, Installer ab 43
-; SPDX-License-Identifier: GPL-3.0-or-later
+; SPDX-License-Identifier: GPL-3.0-only
 ; Copyright (C) 2026 Ronny Krueger
 ;
 ; Start: Icon "Install-AmiDevIDE" doppelt anklicken. Ohne Installer gibt
