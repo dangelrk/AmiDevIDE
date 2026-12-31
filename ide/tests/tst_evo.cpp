@@ -3,12 +3,14 @@
 #include "build/MakefileGenerator.h"
 #include "build/ToolchainConfig.h"
 #include "app/AppSettings.h"
+#include "vamos_runs.h"
 #include "index/EvoSymbolParser.h"
 #include "project/Project.h"
 #include "project/ProjectSettingsDialog.h"
 
 #include <QComboBox>
 #include <QDir>
+#include <QScopeGuard>
 #include <QFile>
 #include <QSettings>
 #include <QSignalSpy>
@@ -40,6 +42,7 @@ private slots:
     void projectFileRoundTrip();
     void settingsDialogGreysOut();
     void missingCompilerIsNamed();
+    void withoutVamosOnlyTheBuildFails();
     void realBuild();
 
 private:
@@ -352,14 +355,50 @@ void TstEvo::missingCompilerIsNamed()
     QVERIFY(issues[0][0].value<Issue>().message.contains("E-VO"));
 }
 
+void TstEvo::withoutVamosOnlyTheBuildFails()
+{
+    const QByteArray home = qgetenv("HOME"), path = qgetenv("PATH");
+    const auto restore = qScopeGuard([&] { qputenv("HOME", home); qputenv("PATH", path); });
+    qputenv("HOME", m_dir.path().toUtf8());
+    qputenv("PATH", "/usr/bin:/bin");
+
+    // an E-VO, so that only vamos is missing
+    write("tc/sdk/EVO/Bin/EVO", "x");
+    write("tc/sdk/EVO/Modules/x.m", "x");
+    AppSettings &settings = AppSettings::instance();
+    settings.setToolchainRoot(m_dir.filePath("tc"));
+    settings.setVamosProgram(m_dir.filePath("gone/vamos"));
+    if (!settings.vamosProgram().isEmpty())
+        QSKIP("vamos is installed system-wide");
+
+    write("novamos/src/main.e", "PROC main() IS 0\n");
+    const Project p = project("novamos", {"src/main.e"});
+    BuildManager manager;
+    QSignalSpy finished(&manager, &BuildManager::finished);
+    QSignalSpy issues(&manager, &BuildManager::issueFound);
+    manager.build(p);
+    QCOMPARE(finished.size(), 1);
+    QCOMPARE(finished[0][0].toBool(), false);
+    QCOMPARE(issues.size(), 1);
+    QVERIFY(issues[0][0].value<Issue>().message.contains("vamos"));
+    QVERIFY(!manager.isRunning());
+
+    // cleaning up needs neither
+    write("novamos/bin/demo", "x");
+    manager.clean(p);
+    QVERIFY(finished.wait(30000));
+    QVERIFY(!QFile::exists(m_dir.filePath("novamos/bin/demo")));
+    settings.setVamosProgram(QString());
+}
+
 void TstEvo::realBuild()
 {
     AppSettings &settings = AppSettings::instance();
     settings.setToolchainRoot(QStringLiteral(TOOLCHAIN_ROOT));
     if (!AppSettings::looksLikeEvo(settings.evoDir()))
         QSKIP("no E-VO; run cmake --build build --target acd-evo");
-    if (settings.vamosProgram().isEmpty())
-        QSKIP("no vamos; pipx install 'amitools[vamos]'");
+    if (!vamosRuns())
+        QSKIP("no working vamos; pipx install 'amitools[vamos]'");
 
     write("real one/src/main.e", kMain);
     write("real one/src/greet.e", kGreet);

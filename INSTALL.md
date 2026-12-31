@@ -274,25 +274,68 @@ IDE und die Tools `ace`, `yap`, `bas` fehlen dann (`acd-doctor` meldet das).
 Für Amiga-E-Projekte benutzt die IDE den Compiler **E-VO** von Darren Coles.
 Nur E-VO wird unterstützt, keine anderen E-Compiler (EC, CreativE, ECX).
 
-E-VO ist ein Amiga-Programm. Auf dem Host führt es `vamos` aus den
-[amitools](https://github.com/cnvogelg/amitools) aus. Beides gehört nicht zu
-`acd-toolchain`:
+E-VO ist ein Amiga-Programm. Auf Mac und Linux führt es `vamos` aus den
+[amitools](https://github.com/cnvogelg/amitools) aus. **Beides ist
+freiwillig:** Ohne sie startet und arbeitet die IDE ganz normal, auch
+E-Projekte lassen sich öffnen und bearbeiten. Nur der Build eines
+E-Projekts geht dann nicht; er sagt, was fehlt.
+
+### Mac, mit Quellbaum
+
+```sh
+./install.sh --evo      # richtet alles ein, dazu E-VO und vamos
+```
+
+Oder einzeln, wenn AmiDevIDE schon gebaut ist:
 
 ```sh
 cmake --build build --target acd-evo      # lädt evo.lha → toolchain/sdk/EVO
-pipx install 'amitools[vamos]'            # oder: uv tool install 'amitools[vamos]'
+brew install pipx                         # falls pipx noch fehlt
+pipx install 'amitools[vamos]'            # die Anführungszeichen sind nötig (zsh)
+cmake --build build --target acd-doctor   # zeigt unter „Amiga E“, ob beides da ist
 ```
 
-`acd-evo` installiert vamos nicht, sondern meldet nur, ob es gefunden wurde.
-In der Qt-IDE stehen beide unter *Options ▸ Global Settings*:
+### Mac, nur die fertige App (DMG, nach Version 0.9)
 
-- **E-VO root**: Verzeichnis mit `Bin/EVO` und `Modules`. Leer = `sdk/EVO` im
-  Toolchain-Verzeichnis.
-- **vamos program**: Leer = automatisch gesucht (`toolchain/bin`, `PATH`,
-  `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`).
+1. Im Terminal die Xcode Command Line Tools (für `make`), den Entpacker und
+   vamos installieren ([Homebrew](https://brew.sh) wird vorausgesetzt):
 
-Fehlt eines davon, lassen sich E-Projekte bearbeiten; der Build nennt, was
-fehlt. Unter Windows ist vamos nicht getestet.
+   ```sh
+   xcode-select --install
+   brew install lhasa pipx
+   pipx install 'amitools[vamos]'
+   ```
+
+2. E-VO laden und entpacken, zum Beispiel nach `~/Amiga/EVO`:
+
+   ```sh
+   mkdir -p ~/Amiga/EVO && cd ~/Amiga/EVO
+   curl -LO https://aminet.net/dev/e/evo.lha
+   lha x evo.lha
+   ```
+
+3. In der IDE unter *Options ▸ Global Settings ▸ E-VO root* diesen Ordner
+   wählen. Er muss `Bin/EVO` und `Modules` enthalten.
+
+Die übrige Toolchain (vbcc, NDK) ist für reine E-Projekte nicht nötig. Der
+Hinweis „No toolchain at …“ beim Start stört dann nicht.
+
+### Ausprobieren
+
+*New Project from Template… ▸ Minimal Amiga E program (E-VO)*, dann *Build*.
+Das Programm liegt danach in `bin/` und läuft auf dem Amiga.
+
+### Einstellungen
+
+Unter *Options ▸ Global Settings*:
+
+- **E-VO root**: leer = `sdk/EVO` im Toolchain-Verzeichnis.
+- **vamos program**: leer = automatisch gesucht (`toolchain/bin`, `PATH`,
+  `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`). Ein `pipx ensurepath`
+  braucht die IDE nicht.
+
+Unter Linux gilt dasselbe mit `apt install pipx`, ist aber nicht getestet,
+ebenso wenig vamos unter Windows.
 
 Die Sprache steht in der `.aproj` als `"language": "evo"`. IDE-Versionen bis
 0.9 kennen sie nicht und lesen das Projekt als C.
@@ -411,7 +454,7 @@ bietet an, fehlende (CMake, Python, lhasa) per Homebrew zu installieren
 `CMAKE_PREFIX_PATH`, unter `~/Qt/6.*/macos`, in Homebrew und über `qmake` und
 fragt nach dem Pfad, wenn nichts davon passt. Dann konfiguriert es mit Qt-IDE,
 MUI-IDE und Tests und baut Toolchain, `acd-doctor`, Qt-IDE, `ctest` und
-`amigaide-m68k`. Bei einem Fehler nennt es die Ursache und den nächsten
+`amigaide-m68k`. Mit `--evo` kommen E-VO und vamos für Amiga E dazu (§4a). Bei einem Fehler nennt es die Ursache und den nächsten
 Schritt; die Protokolle liegen unter `var/log/install/`. Jeder Schritt ist
 wiederholbar, nach einer Korrektur also einfach erneut starten. Der Emulator
 (§7) gehört nicht dazu. Verifiziert auf macOS; auf Linux läuft derselbe Ablauf,
@@ -771,6 +814,8 @@ Versions-Ansichten.
 | `no working LHA extractor` | `pip3 install lhafile` oder `lhasa`/`7z` installieren |
 | `make: …/vc: No such file or directory` in der IDE | Toolchain verschoben; IDE-Einstellungen zeigen ins Leere (werden beim Start repariert, sonst in den Einstellungen korrigieren) |
 | macOS: `Library not loaded: @rpath/QtWidgets.framework` | nacktes `amigaide`-Binary kopiert — immer über `toolchain/bin/amigaide` (Startskript) bzw. die `.app` starten |
+| E-VO-Projekt: „vamos … was not found“ | vamos fehlt → `pipx install 'amitools[vamos]'` (§4a). Bearbeiten geht auch ohne |
+| E-VO-Projekt: vamos wird gefunden, startet aber nicht | nach einem Python-Update durch Homebrew → `pipx reinstall amitools` |
 | `acd-ace-src`: „does not match the pinned release“ | falsches oder beschädigtes ACE-Archiv in `var/downloads/` — löschen und `acd-fetch` erneut laufen lassen |
 | `acd-ace-src`: „the ACE patch series does not apply“ | Patches passen nicht zum Archiv, siehe `compilers/acebasic/UPDATING.md` |
 | `acd-ace-src`: „has uncommitted changes“ | in `var/src/acebasic/` wurde etwas geändert — committen und als Patch exportieren oder `python3 bootstrap/acd_ace.py --force` |

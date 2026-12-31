@@ -20,10 +20,11 @@ LOGDIR="$ROOT/var/log/install"
 
 QT_PREFIX=""
 ASSUME_YES=0
+WITH_EVO=0
 
 usage() {
     cat <<EOF
-Aufruf: ./install.sh [--qt PFAD] [--yes]
+Aufruf: ./install.sh [--qt PFAD] [--evo] [--yes]
 
 Richtet AmiDevIDE auf dem Host komplett ein (INSTALL.md §6.2 bis §6.8):
 Toolchain, Prüfung, Qt-IDE mit Tests und die MUI-IDE für den Amiga.
@@ -31,6 +32,8 @@ Der Emulator (§7) gehört nicht dazu.
 
   --qt PFAD   Qt-6-Installation, z. B. ~/Qt/6.12.1/macos. Ohne Angabe wird
               gesucht und bei Bedarf nachgefragt.
+  --evo       zusätzlich Amiga E einrichten: E-VO (Aminet) und vamos (pipx),
+              INSTALL.md §4a. Scheitert das, bleibt alles andere benutzbar.
   --yes       fehlende Pakete ohne Rückfrage per Homebrew installieren
   --help      diese Hilfe
 
@@ -43,6 +46,7 @@ while [ $# -gt 0 ]; do
         --qt)      [ $# -ge 2 ] || { echo "--qt braucht einen Pfad" >&2; exit 2; }
                    QT_PREFIX="$2"; shift 2 ;;
         --qt=*)    QT_PREFIX="${1#--qt=}"; shift ;;
+        --evo)     WITH_EVO=1; shift ;;
         --yes|-y)  ASSUME_YES=1; shift ;;
         --help|-h) usage; exit 0 ;;
         *)         echo "Unbekannte Option: $1" >&2; usage >&2; exit 2 ;;
@@ -60,6 +64,7 @@ fi
 
 STEP=0
 STEPS=8
+[ "$WITH_EVO" = 1 ] && STEPS=9
 step()  { STEP=$((STEP + 1)); printf '\n%s[%d/%d] %s%s\n' "$C_BOLD" "$STEP" "$STEPS" "$1" "$C_OFF"; }
 ok()    { printf '    %sOK%s  %s\n' "$C_GREEN" "$C_OFF" "$1"; }
 note()  { printf '    %s\n' "$1"; }
@@ -415,6 +420,50 @@ build_mui_ide() {
     ok "ide/amiga/bin/amigaide"
 }
 
+# find_vamos -> its path; the same places the IDE looks in
+find_vamos() {
+    local c
+    for c in "$ROOT/toolchain/bin/vamos" "$(command -v vamos 2>/dev/null)" \
+             "$HOME/.local/bin/vamos" /opt/homebrew/bin/vamos /usr/local/bin/vamos; do
+        [ -n "$c" ] && [ -x "$c" ] && { printf '%s' "$c"; return 0; }
+    done
+    return 1
+}
+
+# Optional, so nothing in here may end the script: warn and go on.
+install_evo() {
+    step "Amiga E einrichten (E-VO und vamos, optional)"
+    if ! run evo cmake --build "$BUILD" --target acd-evo; then
+        warn "E-VO wurde nicht installiert. Protokoll: var/log/install/evo.log"
+        note "Alles andere ist fertig; nur Amiga-E-Projekte lassen sich nicht bauen."
+        return 0
+    fi
+
+    local vamos
+    if ! vamos="$(find_vamos)"; then
+        if ! have pipx && [ "$OS" = Darwin ] && have brew \
+           && ask "Mit Homebrew installieren: pipx (für vamos)?"; then
+            run brew-pipx brew install pipx || true
+            hash -r
+        fi
+        if have pipx; then
+            run vamos pipx install 'amitools[vamos]' || true
+        else
+            warn "pipx fehlt (macOS: brew install pipx, Debian/Ubuntu: apt install pipx)"
+        fi
+        vamos="$(find_vamos)" || vamos=""
+    fi
+    if [ -n "$vamos" ] && "$vamos" --help >/dev/null 2>&1; then
+        ok "vamos: $vamos"
+        ok "Amiga-E-Projekte lassen sich bauen"
+    else
+        warn "vamos fehlt oder startet nicht: Amiga-E-Projekte lassen sich bearbeiten,"
+        note "aber hier nicht bauen. Von Hand:  pipx install 'amitools[vamos]'"
+        note "Ist es schon installiert:         pipx reinstall amitools"
+    fi
+    return 0
+}
+
 summary() {
     printf '\n%sFertig.%s\n\n' "$C_GREEN$C_BOLD" "$C_OFF"
     cat <<EOF
@@ -424,6 +473,8 @@ summary() {
                        bas hello.b
   MUI-IDE (Amiga):     ide/amiga/bin/amigaide
   Protokolle:          var/log/install/
+
+  Amiga E (optional):  ./install.sh --evo   (INSTALL.md §4a)
 
   Nicht eingerichtet: der Emulator (INSTALL.md §7) und die SDKs ohne
   Download-Adresse (regex, Roadshow, AmiSSL, SQLite3, PosixLib; §5).
@@ -442,4 +493,5 @@ run_doctor
 build_qt_ide
 run_tests
 build_mui_ide
+[ "$WITH_EVO" = 1 ] && install_evo
 summary

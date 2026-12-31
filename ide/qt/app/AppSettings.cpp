@@ -211,7 +211,7 @@ QString AppSettings::vamosProgram() const
 {
     QSettings s;
     const QString stored = s.value(QStringLiteral("toolchain/vamos")).toString();
-    if (!stored.isEmpty())
+    if (!stored.isEmpty() && QFileInfo(stored).isExecutable())
         return stored;
     const QString name = QStringLiteral("vamos");
     const QString inToolchain = QStandardPaths::findExecutable(

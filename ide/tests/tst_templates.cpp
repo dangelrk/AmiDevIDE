@@ -1,4 +1,5 @@
 #include "app/AppSettings.h"
+#include "vamos_runs.h"
 // Project templates (core/aide_templates.h, ide/templates/): the list,
 // what a template sets on a project, writing its files (never over an
 // existing one), the generated table being current -- and, when the
@@ -180,7 +181,7 @@ void TstTemplates::everyTemplateBuilds()
             continue;
         if (t->language == AIDE_LANG_EVO) {
             const QString vamos = AppSettings::instance().vamosProgram();
-            if (!AppSettings::looksLikeEvo(root + QStringLiteral("/sdk/EVO")) || vamos.isEmpty())
+            if (!AppSettings::looksLikeEvo(root + QStringLiteral("/sdk/EVO")) || !vamosRuns())
                 continue;
             toolchain.setEvo(QString(), vamos);
         }

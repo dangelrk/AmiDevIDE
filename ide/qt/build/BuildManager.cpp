@@ -44,18 +44,20 @@ void BuildManager::startMake(const Project &project, const QString &target)
         // instead of leaving it to a shell message from make.
         QStringList missing;
         if (!AppSettings::looksLikeEvo(settings.evoDir()))
-            missing << tr("E-VO, the Amiga E compiler, is not in %1. Install it with \"cmake --build build "
-                          "--target acd-evo\" or set its directory under Options > Global Settings > E-VO root.")
+            missing << tr("E-VO, the Amiga E compiler, is not in %1. Unpack https://aminet.net/dev/e/evo.lha "
+                          "and set its directory under Options > Global Settings > E-VO root (in the source "
+                          "tree: cmake --build build --target acd-evo).")
                            .arg(settings.evoDir());
         if (settings.vamosProgram().isEmpty())
             missing << tr("vamos, which runs E-VO on this computer, was not found. Install it with "
-                          "\"pipx install 'amitools[vamos]'\" or set it under Options > Global Settings > vamos program.");
+                          "pipx install 'amitools[vamos]' (macOS: first brew install pipx) or set it under Options > Global Settings > vamos program.");
         if (!missing.isEmpty() && m_isBuildTarget) {
             emit started();
             for (const QString &text : missing) {
                 emit outputLine(text);
                 emit issueFound(Issue{IssueSeverity::Error, QString(), 0, text});
             }
+            emit outputLine(tr("Only building Amiga E projects needs these; everything else works without."));
             emit finished(false, false);
             return;
         }

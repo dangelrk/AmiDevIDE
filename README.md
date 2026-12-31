@@ -49,6 +49,21 @@ cmake --build build
 cd build && ctest
 ```
 
+### Amiga E (optional)
+
+Amiga E projects use the compiler E-VO, an Amiga program that `vamos` runs on
+the Mac. Neither is required: without them the IDE works as usual, and only
+building an Amiga E project fails, with a message saying what is missing.
+
+```sh
+cmake --build build --target acd-evo           # E-VO from Aminet
+brew install pipx                              # if you do not have it
+pipx install 'amitools[vamos]'
+```
+
+`./install.sh --evo` does the same. With only the ready-made app (DMG), see
+INSTALL.md, section 4a.
+
 ## Layout
 
 ```

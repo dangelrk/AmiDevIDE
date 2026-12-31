@@ -382,7 +382,10 @@ void SettingsDialog::accept()
     }
 
     const QString evoRoot = m_evoRootEdit->text().trimmed();
-    if (!evoRoot.isEmpty() && !AppSettings::looksLikeEvo(evoRoot)) {
+    // Only a new entry is checked: an E-VO that has gone since must not keep
+    // the other settings from being saved.
+    if (!evoRoot.isEmpty() && evoRoot != AppSettings::instance().evoRoot()
+        && !AppSettings::looksLikeEvo(evoRoot)) {
         QMessageBox::warning(this, tr("E-VO root"),
                              tr("There is no E-VO in\n%1\n\nThe directory must contain Bin/EVO and "
                                 "Modules. Leave the field empty to use sdk/EVO in the toolchain. Other "
