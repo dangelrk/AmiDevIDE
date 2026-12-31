@@ -402,7 +402,7 @@ void SettingsDialog::accept()
     if (vamos != settings.vamosProgram())
         settings.setVamosProgram(vamos);
     settings.setToolchainRoot(m_toolchainRootEdit->text());
-    settings.setMakeProgram(m_makeProgramEdit->text());
+    settings.setMakeProgram(m_makeProgramEdit->text().trimmed());
     settings.setAmivcsProgram(m_amivcsEdit->text().trimmed());
     settings.setAmivcsGuiProgram(m_amivcsGuiEdit->text().trimmed());
     settings.setFsUaeBinary(m_fsUaeBinaryEdit->text());

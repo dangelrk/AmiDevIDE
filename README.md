@@ -10,10 +10,12 @@ code is checked in: the bootstrap fetches it from the official sources.
 
 **Installation, step by step for macOS, Linux, Windows and AmigaOS:
 [`INSTALL.md`](INSTALL.md)** (German).
+**Windows, ready-made IDE: [`docs/WINDOWS_en.md`](docs/WINDOWS_en.md)**
+([deutsch](docs/WINDOWS.md)).
 
 | | |
 |---|---|
-| **Compiler** | vbcc 0.9hP2 (C), ACE BASIC 3.0.1 + our patches (reports itself as 3.1.0), optionally E-VO 3.10.0 (Amiga E) |
+| **Compiler** | vbcc (C), ACE BASIC 3.0.1 + our patches (reports itself as 3.1.0), optionally E-VO 3.10.0 (Amiga E) |
 | **Assembler / linker** | vasm 2.0f, vlink 0.18a |
 | **SDKs** | NDK 3.2, MUI 3.8, MCC, regex, reqtools, Roadshow, AmiSSL v6, SQLite3, PosixLib |
 | **IDE** | Qt 6 on the host, MUI natively on the Amiga — one shared C99 core |
@@ -27,7 +29,12 @@ cmake --build build --target acd-toolchain     # fetch, build, install
 cmake --build build --target acd-doctor        # check it
 ```
 
-The first target goes from an empty checkout to a working m68k compiler: it
+Two archives have to be in `var/downloads/` first: `vasm.tar.gz` and
+`vlink.tar.gz`. Their author sends them on request since November 2026
+([vasm](http://sun.hasenbraten.de/vasm/index.php?view=srcrel),
+[vlink](http://sun.hasenbraten.de/vlink/index.php?view=srcrel)).
+
+The first target goes from there to a working m68k compiler: it
 downloads the upstream sources, builds vbcc, vasm and vlink, installs the SDKs
 and generates the configuration. It needs a C compiler, GNU make and Python
 3.11+; on Windows the MinGW, CMake and Ninja that come with the Qt online
@@ -52,7 +59,7 @@ cd build && ctest
 ### Amiga E (optional)
 
 Amiga E projects use the compiler E-VO, an Amiga program that `vamos` runs on
-the Mac. Neither is required: without them the IDE works as usual, and only
+the Mac and on Windows (there: [`docs/WINDOWS_en.md`](docs/WINDOWS_en.md)). Neither is required: without them the IDE works as usual, and only
 building an Amiga E project fails, with a message saying what is missing.
 
 ```sh

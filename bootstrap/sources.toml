@@ -9,56 +9,56 @@
 #
 # resolver:
 #   static        url is fixed.  version is given, or read off version_page.
-#   manual        url is a page with a download form; never fetched, only
-#                 used if someone put the archive into var/downloads/.
-#   vbcc_tag      scrape the vbcc page for the highest vbccX_Ytag source archive
-#   vbcc_target   scrape the vbcc page for the newest dated target archive
+#   manual        url is a page with a download form or an address to ask;
+#                 never fetched, only used if someone put the archive into
+#                 var/downloads/.  required = true: nothing works without it.
 
 [[source]]
 id          = "vasm"
 name        = "vasm"
 description = "Portable and retargetable assembler, source release."
-resolver    = "static"
-url         = "http://sun.hasenbraten.de/vasm/release/vasm.tar.gz"
+resolver    = "manual"
+required    = true
+url         = "http://sun.hasenbraten.de/vasm/index.php?view=srcrel"
 filename    = "vasm.tar.gz"
 patterns    = ["vasm*.tar.gz"]
 homepage    = "http://sun.hasenbraten.de/vasm/"
-version_page  = "http://sun.hasenbraten.de/vasm/index.php?view=relsrc"
-version_regex = "Download the\\s+v([0-9A-Za-z.]+)"
-notes       = "This URL always serves the current release, so no scraping needed."
+notes       = "Since November 2026 the author no longer offers the source for public download but sends it by email on request; the address is on the page. Put vasm.tar.gz unchanged into var/downloads/. Please do not replace this with a mirror."
 
 [[source]]
 id          = "vlink"
 name        = "vlink"
 description = "Portable linker for multiple file formats, source release."
-resolver    = "static"
-url         = "http://sun.hasenbraten.de/vlink/release/vlink.tar.gz"
+resolver    = "manual"
+required    = true
+url         = "http://sun.hasenbraten.de/vlink/index.php?view=srcrel"
 filename    = "vlink.tar.gz"
 patterns    = ["vlink*.tar.gz"]
 homepage    = "http://sun.hasenbraten.de/vlink/"
-version_page  = "http://sun.hasenbraten.de/vlink/index.php?view=relsrc"
-version_regex = "Download the\\s+v([0-9A-Za-z.]+)"
-notes       = "This URL always serves the current release, so no scraping needed."
+notes       = "Since November 2026 the author no longer offers the source for public download but sends it by email on request; the address is on the page. Put vlink.tar.gz unchanged into var/downloads/. Please do not replace this with a mirror."
 
 [[source]]
 id          = "vbcc"
 name        = "vbcc"
 description = "The vbcc C compiler, full release source."
-resolver    = "vbcc_tag"
-page        = "http://sun.hasenbraten.de/vbcc/"
-patterns    = ["vbcc*.tar.gz", "vbcc*.zip"]
-homepage    = "http://sun.hasenbraten.de/vbcc/"
-notes       = "There is no 'latest' URL; the newest vbccX_Y[Pn].tar.gz under phoenix.owl.de/tags/ wins."
+resolver    = "static"
+url         = "http://www.ibaug.de/vbcc/vbcc.tar.gz"
+patterns    = ["vbcc.tar.gz", "vbcc[0-9]*.tar.gz"]
+homepage    = "http://www.compilers.de/vbcc.html"
+version_page  = "http://www.compilers.de/vbcc.html"
+version_regex = "(?s)compiler sources.{0,20}?\\((\\d+/\\d+/\\d+)\\)"
+notes       = "The author's current sources, dated on his page. The release archives (vbcc0_9hP2.tar.gz) are no longer online; one in var/downloads/ is still used."
 
 [[source]]
 id          = "vbcc_target_m68k"
 name        = "vbcc target m68k-amigaos"
 description = "Prebuilt vbcc C runtime for AmigaOS 2.x/3.x M680x0 (headers + libs)."
-resolver    = "vbcc_target"
-page        = "http://sun.hasenbraten.de/vbcc/"
+resolver    = "static"
+url         = "https://aminet.net/dev/c/vbcc_target_m68k-amiga.lha"
+version     = "2022-05-22"
 filename    = "vbcc_target_m68k-amigaos.lha"
 patterns    = ["vbcc_target_m68k-amigaos.lha"]
-homepage    = "http://sun.hasenbraten.de/vbcc/"
+homepage    = "https://aminet.net/package/dev/c/vbcc_target_m68k-amiga"
 notes       = "The one component not built from source -- it ships as a binary runtime."
 
 [[source]]

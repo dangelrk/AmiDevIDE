@@ -396,7 +396,14 @@ void TstEvo::withoutVamosOnlyTheBuildFails()
     const QByteArray home = qgetenv("HOME"), path = qgetenv("PATH");
     const auto restore = qScopeGuard([&] { qputenv("HOME", home); qputenv("PATH", path); });
     qputenv("HOME", m_dir.path().toUtf8());
+#ifdef Q_OS_WIN
+    // make and rm are found without the PATH, see AppSettings
+    qputenv("PATH", qgetenv("SystemRoot") + "\\System32");
+    if (AppSettings::instance().makeProgram() == QLatin1String("make") || !AppSettings::hasUnixTools())
+        QSKIP("no MinGW or Git for Windows in a usual place");
+#else
     qputenv("PATH", "/usr/bin:/bin");
+#endif
 
     // an E-VO, so that only vamos is missing
     write("tc/sdk/EVO/Bin/EVO", "x");
@@ -454,6 +461,7 @@ void TstEvo::realBuild()
     QFile bin(MakefileGenerator::targetBinaryPath(p));
     QVERIFY(bin.open(QFile::ReadOnly));
     QCOMPARE(bin.read(4), QByteArray::fromHex("000003f3")); // HUNK_HEADER
+    bin.close(); // Windows does not let make delete an open file
     QVERIFY(!QFile::exists(m_dir.filePath("real one/src/main")));
 
     // only what depends on greet is built again (make's clock: seconds)

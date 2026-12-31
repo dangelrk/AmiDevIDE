@@ -29,7 +29,9 @@ TARGET = TOOLCHAIN_SDK / "EVO"
 STAMP = TARGET / ".acd-build"
 WORK = BUILD / "evo"
 
-VAMOS_HINT = ("install it with  pipx install 'amitools[vamos]'  "
+VAMOS_HINT = ("install it with  python -m pip install --user pipx  and  "
+              "python -m pipx install \"amitools[vamos]\"" if EXEEXT else
+              "install it with  pipx install 'amitools[vamos]'  "
               "or  uv tool install 'amitools[vamos]'")
 
 

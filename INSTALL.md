@@ -30,10 +30,10 @@ herauszufinden, ob etwas fehlt.
 
 | Komponente | Version (Lock) | Quelle | Wie es ins System kommt | Ziel |
 |---|---|---|---|---|
-| vasm | 2.0f | `http://sun.hasenbraten.de/vasm/release/vasm.tar.gz` | automatisch, aus Quelltext gebaut | `toolchain/bin/vasmm68k_mot`, `vobjdump` |
-| vlink | 0.18a | `http://sun.hasenbraten.de/vlink/release/vlink.tar.gz` | automatisch, aus Quelltext gebaut | `toolchain/bin/vlink` |
-| vbcc | 0.9hP2 | `http://phoenix.owl.de/tags/vbcc0_9hP2.tar.gz` | automatisch, aus Quelltext gebaut | `toolchain/bin/{vc,vbccm68k,vprof,dtgen}` |
-| vbcc-Target m68k-amigaos | 2022-05-22 | `http://phoenix.owl.de/vbcc/2022-05-22/vbcc_target_m68k-amigaos.lha` | automatisch, entpackt (vorgebaute m68k-Runtime) | `toolchain/targets/m68k-amigaos/{include,lib}` |
+| vasm | 2.0f | `http://sun.hasenbraten.de/vasm/index.php?view=srcrel` (Archiv beim Autor per Mail anfragen, seit 11/2026 kein öffentlicher Download) | **manuell** nach `var/downloads/vasm.tar.gz`, dann automatisch, aus Quelltext gebaut | `toolchain/bin/vasmm68k_mot`, `vobjdump` |
+| vlink | 0.18a | `http://sun.hasenbraten.de/vlink/index.php?view=srcrel` (Archiv beim Autor per Mail anfragen, seit 11/2026 kein öffentlicher Download) | **manuell** nach `var/downloads/vlink.tar.gz`, dann automatisch, aus Quelltext gebaut | `toolchain/bin/vlink` |
+| vbcc | Stand 10.01.2026 (0.9i pre) oder 0.9hP2, wenn vorhanden | `http://www.ibaug.de/vbcc/vbcc.tar.gz` | automatisch, aus Quelltext gebaut | `toolchain/bin/{vc,vbccm68k,vprof,dtgen}` |
+| vbcc-Target m68k-amigaos | 2022-05-22 | `https://aminet.net/dev/c/vbcc_target_m68k-amiga.lha` | automatisch, entpackt (vorgebaute m68k-Runtime) | `toolchain/targets/m68k-amigaos/{include,lib}` |
 | NDK 3.2 (Release 4) | R4 | `https://aminet.net/dev/misc/NDK3.2.lha` | automatisch, entpackt | `toolchain/sdk/NDK_3.2/` |
 | MUI 3.8 Developer | 3.8 | `https://aminet.net/dev/mui/mui38dev.lha` | automatisch, entpackt | `toolchain/sdk/MUI_3.8/` |
 | ACE BASIC | 3.0.1 (fest) | `https://github.com/mdbergmann/ACEBasic/archive/refs/tags/3.0.1.tar.gz` | automatisch, entpackt nach `var/src/acebasic/`, mit `compilers/acebasic/patches/` gepatcht, aus Quelltext gebaut (§4) | `toolchain/bin/{ace,yap,bas}`, `toolchain/sdk/ACE/` |
@@ -92,7 +92,7 @@ AmiDevIDE/
 │   ├── downloads/        Original-Archive, unverändert (nicht entpacken!)
 │   │   ├── vasm.tar.gz
 │   │   ├── vlink.tar.gz
-│   │   ├── vbcc0_9hP2.tar.gz
+│   │   ├── vbcc.tar.gz
 │   │   ├── vbcc_target_m68k-amigaos.lha
 │   │   ├── NDK3.2.lha
 │   │   ├── mui38dev.lha
@@ -181,9 +181,13 @@ gesucht.
 
 ### Windows (Qt-IDE und Toolchain getestet)
 
+**Nur benutzen, nicht die IDE selbst bauen?** Dann ist
+[docs/WINDOWS.md](docs/WINDOWS.md) der kürzere Weg: Setup, Toolchain ohne Qt
+und Amiga E, Schritt für Schritt.
+
 Gebaut wird nativ mit dem Qt Online Installer und dessen MinGW; MSYS2 wird
 nicht gebraucht. Unter Windows 11 mit Qt 6.12.1 und MinGW 15.1 baut die
-Qt-IDE, und alle 20 Test-Suites laufen durch. Auch `acd-toolchain` läuft
+Qt-IDE, und alle 22 Test-Suites laufen durch. Auch `acd-toolchain` läuft
 durch (getestet offline mit `-DACD_OFFLINE=ON` und den Archiven in
 `var/downloads/`); `acd-doctor` übersetzt und linkt damit eine
 AmigaOS-Executable.
@@ -201,14 +205,12 @@ Voraussetzungen:
 ```sh
 export PATH="/c/Qt/Tools/mingw1510_64/bin:/c/Qt/6.12.1/mingw_64/bin:/c/Qt/Tools/CMake_64/bin:/c/Qt/Tools/Ninja:/c/Program Files/Python313:/c/Program Files/7-Zip:$PATH"
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64 \
-      -DACD_MAKE=C:/Qt/Tools/mingw1510_64/bin/mingw32-make.exe
+      -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64
 cmake --build build
 cd build && ctest
 ```
 
-`ACD_MAKE` muss gesetzt werden, weil MinGWs make `mingw32-make` heißt. Für
-die Qt-IDE wird unter Windows statt `<regex.h>`, das es dort nicht gibt,
+Für die Qt-IDE wird unter Windows statt `<regex.h>`, das es dort nicht gibt,
 `ide/core/platform/aide_regex_std.cpp` (`std::regex` mit POSIX-ERE)
 übersetzt.
 
@@ -274,7 +276,7 @@ IDE und die Tools `ace`, `yap`, `bas` fehlen dann (`acd-doctor` meldet das).
 Für Amiga-E-Projekte benutzt die IDE den Compiler **E-VO** von Darren Coles.
 Nur E-VO wird unterstützt, keine anderen E-Compiler (EC, CreativE, ECX).
 
-E-VO ist ein Amiga-Programm. Auf Mac und Linux führt es `vamos` aus den
+E-VO ist ein Amiga-Programm. Auf Mac, Windows und Linux führt es `vamos` aus den
 [amitools](https://github.com/cnvogelg/amitools) aus. **Beides ist
 freiwillig:** Ohne sie startet und arbeitet die IDE ganz normal, auch
 E-Projekte lassen sich öffnen und bearbeiten. Nur der Build eines
@@ -334,8 +336,16 @@ Unter *Options ▸ Global Settings*:
   `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`). Ein `pipx ensurepath`
   braucht die IDE nicht.
 
-Unter Linux gilt dasselbe mit `apt install pipx`, ist aber nicht getestet,
-ebenso wenig vamos unter Windows.
+### Windows
+
+Getestet mit Windows 11, Schritt für Schritt in
+[docs/WINDOWS.md](docs/WINDOWS.md#3-amiga-e-mit-e-vo). `make` (auch als
+`mingw32-make`) und `rm`, `mv`, `mkdir` aus Git for Windows findet die IDE ab
+der Version nach 0.10 selbst.
+
+### Linux
+
+Wie am Mac, mit `apt install pipx`; nicht getestet.
 
 Die Sprache steht in der `.aproj` als `"language": "evo"`. IDE-Versionen bis
 0.9 kennen sie nicht und lesen das Projekt als C.

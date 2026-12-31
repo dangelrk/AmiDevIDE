@@ -1,10 +1,10 @@
 ﻿AmigaIDE ist installiert.
 
-Zum Übersetzen von Programmen braucht die IDE noch eine Toolchain (vbcc, vasm, vlink, NDK). Aus Lizenzgründen darf sie nicht mitgeliefert werden. Sie wird einmal aus den Quellen gebaut; die Anleitung steht in INSTALL.md:
+Zum Übersetzen von Programmen braucht die IDE noch eine Toolchain (vbcc, vasm, vlink, NDK). Aus Lizenzgründen darf sie nicht mitgeliefert werden. Sie wird einmal aus den Quellen gebaut; die Anleitung, auch für make und Amiga E, steht hier:
 
-https://github.com/dangelrk/AmiDevIDE/blob/main/INSTALL.md
+https://github.com/dangelrk/AmiDevIDE/blob/main/docs/WINDOWS.md
 
-Danach in der IDE unter „Options > Settings“ den Ordner „toolchain“ eintragen. Bearbeiten lassen sich Projekte auch ohne Toolchain.
+Danach in der IDE unter „Options > Global Settings“ den Ordner „toolchain“ eintragen. Bearbeiten lassen sich Projekte auch ohne Toolchain.
 
 Für die Versionsverwaltung wird zusätzlich AmiVCS gebraucht:
 

@@ -33,11 +33,13 @@ import shutil
 from pathlib import Path
 
 from acd_common import (
-    BUILD, DOWNLOADS, SOURCES_LOCK, TOOLCHAIN, TOOLCHAIN_BIN, TOOLCHAIN_SDK,
+    BUILD, DOWNLOADS, SOURCES_LOCK, TOOLCHAIN, TOOLCHAIN_BIN,
+    TOOLCHAIN_CONFIG, TOOLCHAIN_SDK,
     EXEEXT, cc_program, ensure_dirs, fail, have, host_platform, info,
     make_program, ok, rel, rmtree, run, step, warn,
 )
 from acd_extract import extract
+from acd_gen_config import gen_vc_configs
 
 SOURCE_ID = "sqlite3"
 WORK = BUILD / "sqlite"
@@ -292,6 +294,9 @@ def main() -> int:
         fail("vc is not built yet", "run acd_build_tools.py first")
     if not (TOOLCHAIN_SDK / "NDK_3.2" / "Include_H").is_dir():
         fail("NDK 3.2 is not installed yet", "run acd_install_sdk.py first")
+    # acd-config runs last; on a first installation vc has no config yet.
+    if not (TOOLCHAIN_CONFIG / "aos68k").is_file():
+        gen_vc_configs()
     if not _find_tclsh(SHIM):
         warn(f"{'SQLite3':12s} no tclsh found -- SQLite3 is not built "
              "(optional; macOS has /usr/bin/tclsh, Linux: package tcl)")

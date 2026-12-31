@@ -106,6 +106,12 @@ QStringList AppSettings::migrateStaleSettings()
         changes << QObject::tr("vamos not found at %1 -- looking for it again").arg(vamos);
     }
 
+    const QString make = s.value(QStringLiteral("toolchain/make")).toString();
+    if (QFileInfo(make).isAbsolute() && !QFileInfo(make).isExecutable()) {
+        s.remove(QStringLiteral("toolchain/make"));
+        changes << QObject::tr("make not found at %1 -- looking for it again").arg(make);
+    }
+
     const QString amivcs = s.value(QStringLiteral("vcs/amivcs")).toString();
     if (!amivcs.isEmpty() && !QFileInfo(amivcs).isExecutable()) {
         s.remove(QStringLiteral("vcs/amivcs"));
@@ -239,13 +245,76 @@ void AppSettings::setVamosProgram(const QString &path)
 QString AppSettings::makeProgram() const
 {
     QSettings s;
-    return s.value(QStringLiteral("toolchain/make"), QStringLiteral("make")).toString();
+    const QString plain = QStringLiteral("make");
+    const QString stored = s.value(QStringLiteral("toolchain/make")).toString();
+    // Older versions stored the bare "make" with every OK in the dialog.
+    if (!stored.isEmpty() && stored != plain)
+        return stored;
+#ifdef Q_OS_WIN
+    QStringList dirs{QDir(toolchainRoot()).filePath(QStringLiteral("bin"))};
+    // <base>/<pattern>/<sub>, the newest compiler first
+    const auto add = [&dirs](const QString &base, const QString &pattern, const QString &sub) {
+        const QDir dir(base);
+        QStringList hits = dir.entryList({pattern}, QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+        while (!hits.isEmpty())
+            dirs << dir.filePath(hits.takeLast() + sub);
+    };
+    add(QStringLiteral("C:/Qt/Tools"), QStringLiteral("mingw*_64"), QStringLiteral("/bin"));
+    const QString local = qEnvironmentVariable("LOCALAPPDATA");
+    if (!local.isEmpty())
+        add(local + QStringLiteral("/Microsoft/WinGet/Packages"), QStringLiteral("BrechtSanders.WinLibs*"),
+            QStringLiteral("/mingw64/bin"));
+    const QStringList names{plain, QStringLiteral("mingw32-make")};
+    for (const QString &name : names) {
+        const QString hit = QStandardPaths::findExecutable(name);
+        if (!hit.isEmpty())
+            return hit;
+    }
+    for (const QString &name : names) {
+        const QString hit = QStandardPaths::findExecutable(name, dirs);
+        if (!hit.isEmpty())
+            return hit;
+    }
+#endif
+    return plain;
 }
 
 void AppSettings::setMakeProgram(const QString &path)
 {
     QSettings s;
-    s.setValue(QStringLiteral("toolchain/make"), path);
+    s.remove(QStringLiteral("toolchain/make"));
+    // Found automatically: do not pin it down, it may move
+    if (!path.isEmpty() && path != makeProgram())
+        s.setValue(QStringLiteral("toolchain/make"), path);
+}
+
+QString AppSettings::unixToolsDir()
+{
+#ifdef Q_OS_WIN
+    const QString rm = QStringLiteral("rm");
+    if (!QStandardPaths::findExecutable(rm).isEmpty())
+        return QString();
+    QStringList dirs;
+    // <Git>/cmd/git.exe or <Git>/bin/git.exe
+    const QString git = QStandardPaths::findExecutable(QStringLiteral("git"));
+    if (!git.isEmpty())
+        dirs << QDir::cleanPath(QFileInfo(git).path() + QStringLiteral("/../usr/bin"));
+    for (const char *var : {"ProgramW6432", "ProgramFiles", "LOCALAPPDATA"}) {
+        const QString base = qEnvironmentVariable(var);
+        if (!base.isEmpty())
+            dirs << base + (qstrcmp(var, "LOCALAPPDATA") == 0 ? QStringLiteral("/Programs/Git/usr/bin")
+                                                              : QStringLiteral("/Git/usr/bin"));
+    }
+    const QString hit = QStandardPaths::findExecutable(rm, dirs);
+    return hit.isEmpty() ? QString() : QFileInfo(hit).path();
+#else
+    return QString();
+#endif
+}
+
+bool AppSettings::hasUnixTools()
+{
+    return !QStandardPaths::findExecutable(QStringLiteral("rm")).isEmpty() || !unixToolsDir().isEmpty();
 }
 
 QString AppSettings::amivcsProgram() const

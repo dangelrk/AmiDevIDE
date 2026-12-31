@@ -150,7 +150,13 @@ void TstTemplates::expand()
 
 void TstTemplates::generatedDataIsCurrent()
 {
-    const QString python = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    // On Windows python3 is often only the link to the Microsoft Store.
+    QString python;
+    for (const QString &name : {QStringLiteral("python3"), QStringLiteral("python")}) {
+        const QString hit = QStandardPaths::findExecutable(name);
+        if (python.isEmpty() && !hit.isEmpty() && QProcess::execute(hit, {QStringLiteral("--version")}) == 0)
+            python = hit;
+    }
     if (python.isEmpty())
         QSKIP("no python3");
     QProcess p;
@@ -164,9 +170,9 @@ void TstTemplates::generatedDataIsCurrent()
 void TstTemplates::everyTemplateBuilds()
 {
     const QString root = QStringLiteral(TOOLCHAIN_ROOT);
-    if (!QFile::exists(root + QStringLiteral("/bin/vc")) || !QDir(root + QStringLiteral("/sdk/NDK_3.2")).exists())
+    if (!AppSettings::looksLikeToolchain(root) || !QDir(root + QStringLiteral("/sdk/NDK_3.2")).exists())
         QSKIP("toolchain not bootstrapped; run cmake --build build --target acd-toolchain");
-    const QString make = QStandardPaths::findExecutable(QStringLiteral("make"));
+    const QString make = QStandardPaths::findExecutable(AppSettings::instance().makeProgram());
     if (make.isEmpty())
         QSKIP("no make");
 
@@ -205,7 +211,10 @@ void TstTemplates::everyTemplateBuilds()
         proc.setWorkingDirectory(dir.path());
         proc.setProcessChannelMode(QProcess::MergedChannels);
         QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-        env.insert(QStringLiteral("PATH"), root + QStringLiteral("/bin:") + env.value(QStringLiteral("PATH")));
+        const QString unixTools = AppSettings::unixToolsDir();
+        env.insert(QStringLiteral("PATH"), root + QStringLiteral("/bin") + QDir::listSeparator()
+                                               + env.value(QStringLiteral("PATH"))
+                                               + (unixTools.isEmpty() ? QString() : QDir::listSeparator() + unixTools));
         proc.setProcessEnvironment(env);
         proc.start(make, {QStringLiteral("-f"), QStringLiteral("build/Makefile"),
                           QStringLiteral("VBCC=%1").arg(root), QStringLiteral("E=%1").arg(toolchain.exeSuffix()),

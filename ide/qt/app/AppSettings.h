@@ -59,8 +59,18 @@ public:
     QString vamosProgram() const;
     void setVamosProgram(const QString &path);
 
+    /* GNU make, stored under "toolchain/make". Default: "make". On Windows,
+     * where MinGW calls it mingw32-make, the first one found in PATH,
+     * <toolchain>/bin, Qt's MinGW or WinLibs (winget); "make" if none is. */
     QString makeProgram() const;
+    /* Empty, or what is found anyway: back to the default. */
     void setMakeProgram(const QString &path);
+    /* The Makefiles call rm, mv, mkdir and test. Returns the directory of
+     * Git for Windows that has them when PATH does not; "" if PATH does,
+     * if there is no Git, and always on other systems. */
+    static QString unixToolsDir();
+    /* True if rm is in PATH or in unixToolsDir(). */
+    static bool hasUnixTools();
 
     /* AmiVCS (optional tool, like vc or ace): the amivcs program. Stored
      * as an absolute path -- a Finder-launched app has no shell PATH.

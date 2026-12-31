@@ -25,6 +25,7 @@ private slots:
     void reportsNothingWhenThereIsNothingToDo();
     void aceRootIsOptionalAndHealed();
     void evoRootIsOptionalAndHealed();
+    void makeIsFoundAndNotPinned();
 
 private:
     QTemporaryDir m_dir;
@@ -142,6 +143,32 @@ void TstAppSettings::reportsNothingWhenThereIsNothingToDo()
     // A fresh install has no stored paths at all; migration must stay quiet
     // rather than announce defaults it never changed.
     QVERIFY(AppSettings::instance().migrateStaleSettings().isEmpty());
+}
+
+void TstAppSettings::makeIsFoundAndNotPinned()
+{
+    AppSettings &settings = AppSettings::instance();
+    settings.setToolchainRoot(makeToolchain(QStringLiteral("with-make")));
+    QSettings s;
+    const QString key = QStringLiteral("toolchain/make");
+
+    const QString found = settings.makeProgram();
+    QVERIFY(!found.isEmpty());
+    settings.setMakeProgram(found);
+    QVERIFY(!s.contains(key));
+    // what older versions stored with every OK
+    s.setValue(key, QStringLiteral("make"));
+    QCOMPARE(settings.makeProgram(), found);
+
+    settings.setMakeProgram(m_dir.filePath(QStringLiteral("gone/make")));
+    QCOMPARE(settings.makeProgram(), m_dir.filePath(QStringLiteral("gone/make")));
+    QCOMPARE(settings.migrateStaleSettings().size(), 1);
+    QCOMPARE(settings.makeProgram(), found);
+
+#ifndef Q_OS_WIN
+    QCOMPARE(found, QStringLiteral("make"));
+    QCOMPARE(AppSettings::unixToolsDir(), QString());
+#endif
 }
 
 void TstAppSettings::aceRootIsOptionalAndHealed()

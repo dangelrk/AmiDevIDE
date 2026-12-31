@@ -7,6 +7,9 @@
 #include "project/Project.h"
 #include "app/AppSettings.h"
 
+#include <QDir>
+#include <QStandardPaths>
+
 BuildManager::BuildManager(QObject *parent)
     : QObject(parent)
     , m_process(new QProcess(this))
@@ -49,8 +52,14 @@ void BuildManager::startMake(const Project &project, const QString &target)
                           "tree: cmake --build build --target acd-evo).")
                            .arg(settings.evoDir());
         if (settings.vamosProgram().isEmpty())
+#ifdef Q_OS_WIN
+            missing << tr("vamos, which runs E-VO on this computer, was not found. Install it with "
+                          "python -m pip install --user pipx, then python -m pipx install \"amitools[vamos]\", "
+                          "or set it under Options > Global Settings > vamos program.");
+#else
             missing << tr("vamos, which runs E-VO on this computer, was not found. Install it with "
                           "pipx install 'amitools[vamos]' (macOS: first brew install pipx) or set it under Options > Global Settings > vamos program.");
+#endif
         if (!missing.isEmpty() && m_isBuildTarget) {
             emit started();
             for (const QString &text : missing) {
@@ -88,6 +97,12 @@ void BuildManager::startMake(const Project &project, const QString &target)
         QStringLiteral(":");
 #endif
     env.insert(QStringLiteral("PATH"), toolchain.root() + QStringLiteral("/bin") + pathSep + env.value(QStringLiteral("PATH")));
+#ifdef Q_OS_WIN
+    // At the end: Windows has programs of the same name (find, sort)
+    const QString unixTools = AppSettings::unixToolsDir();
+    if (!unixTools.isEmpty())
+        env.insert(QStringLiteral("PATH"), env.value(QStringLiteral("PATH")) + pathSep + QDir::toNativeSeparators(unixTools));
+#endif
     m_process->setProcessEnvironment(env);
 
     const QStringList args = {
@@ -98,7 +113,26 @@ void BuildManager::startMake(const Project &project, const QString &target)
     };
 
     emit started();
-    m_process->start(AppSettings::instance().makeProgram(), args);
+#ifdef Q_OS_WIN
+    // Neither comes with Windows, so say it before make or CreateProcess
+    // fails with less.
+    QStringList missing;
+    if (QStandardPaths::findExecutable(settings.makeProgram()).isEmpty())
+        missing << tr("make was not found. Install MinGW, for example with "
+                      "winget install BrechtSanders.WinLibs.POSIX.UCRT, or set mingw32-make.exe under "
+                      "Options > Global Settings > make program.");
+    if (!AppSettings::hasUnixTools())
+        missing << tr("rm, mv and mkdir were not found. They come with Git for Windows: winget install Git.Git");
+    if (!missing.isEmpty()) {
+        for (const QString &text : missing) {
+            emit outputLine(text);
+            emit issueFound(Issue{IssueSeverity::Error, QString(), 0, text});
+        }
+        emit finished(false, false);
+        return;
+    }
+#endif
+    m_process->start(settings.makeProgram(), args);
 }
 
 void BuildManager::build(const Project &project)

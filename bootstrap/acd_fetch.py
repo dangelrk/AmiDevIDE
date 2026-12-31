@@ -123,38 +123,6 @@ def local_candidate(src: dict) -> Path | None:
 
 # ---------------------------------------------------------------- resolvers
 
-def _vbcc_version_key(name: str):
-    """vbcc0_9hP2.tar.gz -> (0, 9, 'h', 2) so that plain sorting is correct."""
-    m = re.match(r"vbcc(\d+)_(\d+)([a-z]?)(?:P(\d+))?\.tar\.gz$", name)
-    if not m:
-        return (0, 0, "", 0)
-    major, minor, letter, patch = m.groups()
-    return (int(major), int(minor), letter or "", int(patch or 0))
-
-
-def resolve_vbcc_tag(src: dict) -> tuple[str, str, str]:
-    page = get_text(src["page"])
-    urls = re.findall(r'href="(https?://[^"]*/tags/(vbcc[^"/]+\.tar\.gz))"', page)
-    if not urls:
-        raise LookupError("no vbcc source archives found on the vbcc page")
-    best_url, best_name = max(urls, key=lambda u: _vbcc_version_key(u[1]))
-    version = re.sub(r"^vbcc|\.tar\.gz$", "", best_name).replace("_", ".")
-    return best_url, best_name, version
-
-
-def resolve_vbcc_target(src: dict) -> tuple[str, str, str]:
-    page = get_text(src["page"])
-    fname = src["filename"]
-    hits = re.findall(
-        r'href="(https?://[^"]*/vbcc/(\d{4}-\d{2}-\d{2})/' + re.escape(fname) + r')"',
-        page,
-    )
-    if not hits:
-        raise LookupError(f"no dated {fname} found on the vbcc page")
-    best_url, best_date = max(hits, key=lambda h: h[1])
-    return best_url, fname, best_date
-
-
 def resolve_static(src: dict) -> tuple[str, str, str]:
     url = src["url"]
     name = src.get("filename") or url.rsplit("/", 1)[-1]
@@ -173,8 +141,6 @@ def resolve_static(src: dict) -> tuple[str, str, str]:
 
 RESOLVERS = {
     "static": resolve_static,
-    "vbcc_tag": resolve_vbcc_tag,
-    "vbcc_target": resolve_vbcc_target,
 }
 
 
@@ -411,8 +377,8 @@ def main() -> int:
         if src.get("optional") and not have_local and not args.only:
             info(f"{sid:20s} optional, skipped (--only {sid} fetches it)")
             continue
-        # A manual source sits behind a login or a form: never fetched, and
-        # missing it is only a warning since nothing in the core build needs it.
+        # A manual source sits behind a form or has to be asked for: never
+        # fetched.  Missing it is only a warning unless it is required.
         if src["resolver"] == "manual":
             if have_local:
                 info(f"{sid:20s} already present: {rel(have_local)}")
@@ -420,6 +386,9 @@ def main() -> int:
                 entry["sha256"] = entry.get("sha256") or sha256_of(have_local)
                 entry.setdefault("url", src.get("url", ""))
                 lock[sid] = entry
+            elif src.get("required"):
+                failures.append(f"{sid}: not offered for public download, ask the author: {src['url']}")
+                warn(f"{sid:20s} MISSING -- see {src['url']}")
             else:
                 warn(f"{sid:20s} not present -- download by hand: {src.get('url', '')}")
             continue

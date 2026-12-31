@@ -129,11 +129,18 @@ acd_script_target(acd-doctor acd_doctor.py
 # ACE BASIC builds with its own Makefile and installs into the same root.
 # The tree is upstream plus our patches, assembled by acd-ace-src under var/.
 # Passing VBCC explicitly is what makes the toolchain relocatable.
-find_program(ACD_MAKE NAMES gmake make REQUIRED)
+# MinGW calls it mingw32-make
+find_program(ACD_MAKE NAMES gmake make mingw32-make REQUIRED)
+
+# Its default compiler is cc, which not every MinGW has (WinLibs: only gcc).
+set(ACD_ACE_ARGS "VBCC=${ACD_TOOLCHAIN_PREFIX}")
+if(CMAKE_HOST_WIN32)
+    list(APPEND ACD_ACE_ARGS "CC=gcc")
+endif()
 
 add_custom_target(acd-ace
-    COMMAND ${ACD_MAKE} -f Makefile-host "VBCC=${ACD_TOOLCHAIN_PREFIX}"
-    COMMAND ${ACD_MAKE} -f Makefile-host install "VBCC=${ACD_TOOLCHAIN_PREFIX}"
+    COMMAND ${ACD_MAKE} -f Makefile-host ${ACD_ACE_ARGS}
+    COMMAND ${ACD_MAKE} -f Makefile-host install ${ACD_ACE_ARGS}
     WORKING_DIRECTORY "${ACD_VAR_DIR}/src/acebasic/src/make"
     COMMENT "Building and installing ACE BASIC"
     USES_TERMINAL
