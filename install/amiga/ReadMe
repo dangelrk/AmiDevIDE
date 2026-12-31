@@ -3,7 +3,7 @@ AmigaIDE @VERSION@ (@DATE@) - development environment for AmigaOS 3.x
 (Deutsche Fassung weiter unten.)
 
 AmigaIDE is a MUI development environment for C, assembler and
-ACE BASIC with vbcc, vasm and vlink: projects, editor with syntax
+ACE BASIC with vbcc, vasm and vlink and for Amiga E with E-VO: projects, editor with syntax
 highlighting, symbol index, search, build with error list, autodoc
 help, disassembler and memory map. The Qt version on macOS, Linux and
 Windows (AmiDevIDE) opens the same projects (.aproj).
@@ -50,6 +50,7 @@ For compiling, also:
   dev/misc/NDK3.2.lha               NDK 3.2 (to SDK:NDK_3.2/)
   dev/c/make-4.4.1.lha              GNU make
   dev/basic/ace-basic.lha           ACE BASIC, only for BASIC projects
+  dev/e/evo.lha                     E-VO, only for Amiga E projects
 
 Setting up the assigns: manual, section "Einrichtung" (Setup).
 
@@ -69,7 +70,8 @@ AmigaIDE @VERSION@ (@DATE@) - Entwicklungsumgebung für AmigaOS 3.x
 ======================================================================
 
 AmigaIDE ist eine MUI-Entwicklungsumgebung für C, Assembler und
-ACE BASIC mit vbcc, vasm und vlink: Projekte, Editor mit Hervorhebung,
+ACE BASIC mit vbcc, vasm und vlink sowie für Amiga E mit E-VO:
+Projekte, Editor mit Hervorhebung,
 Symbolindex, Suche, Build mit Fehlerliste, Autodoc-Hilfe, Disassembler
 und Memory Map. Dieselben Projekte (.aproj) öffnet auch die Qt-Fassung
 auf macOS, Linux und Windows (AmiDevIDE).
@@ -113,6 +115,7 @@ Zum Übersetzen außerdem:
   dev/misc/NDK3.2.lha               NDK 3.2 (nach SDK:NDK_3.2/)
   dev/c/make-4.4.1.lha              GNU make
   dev/basic/ace-basic.lha           ACE BASIC, nur für BASIC-Projekte
+  dev/e/evo.lha                     E-VO, nur für Amiga-E-Projekte
 
 Einrichtung der Assigns: Handbuch, Abschnitt "Einrichtung".
 

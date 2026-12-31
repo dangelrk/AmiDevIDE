@@ -474,7 +474,7 @@ summary() {
   MUI-IDE (Amiga):     ide/amiga/bin/amigaide
   Protokolle:          var/log/install/
 
-  Amiga E (optional):  ./install.sh --evo   (INSTALL.md §4a)
+  Amiga E (optional):  INSTALL.md §4a; einrichten mit ./install.sh --evo
 
   Nicht eingerichtet: der Emulator (INSTALL.md §7) und die SDKs ohne
   Download-Adresse (regex, Roadshow, AmiSSL, SQLite3, PosixLib; §5).

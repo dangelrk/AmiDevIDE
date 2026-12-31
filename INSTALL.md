@@ -295,7 +295,7 @@ pipx install 'amitools[vamos]'            # die Anführungszeichen sind nötig (
 cmake --build build --target acd-doctor   # zeigt unter „Amiga E“, ob beides da ist
 ```
 
-### Mac, nur die fertige App (DMG, nach Version 0.9)
+### Mac, nur die fertige App (DMG, ab Version 0.10)
 
 1. Im Terminal die Xcode Command Line Tools (für `make`), den Entpacker und
    vamos installieren ([Homebrew](https://brew.sh) wird vorausgesetzt):

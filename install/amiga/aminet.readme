@@ -1,4 +1,4 @@
-Short:        IDE for vbcc, vasm and ACE BASIC (MUI)
+Short:        IDE for vbcc, vasm, ACE BASIC, E-VO, MUI
 Author:       Ronny Krueger
 Uploader:     amitools@planet-rk.de (Ronny Krueger)
 Type:         dev/misc
@@ -9,10 +9,10 @@ Distribution: Aminet
 
 AmigaIDE is an integrated development environment for AmigaOS 3.x with
 a MUI interface, for C, assembler and ACE BASIC projects built with
-vbcc, vasm and vlink:
+vbcc, vasm and vlink, and Amiga E projects built with E-VO:
 
-  - projects with C, assembler and BASIC sources, SDK selection
-  - new projects from eight templates (CLI tool, MUI program,
+  - projects with C, assembler, BASIC and E sources, SDK selection
+  - new projects from nine templates (CLI tool, MUI program,
     commodity, shared library, ACE BASIC window and more)
   - editor with syntax highlighting, indentation, bookmarks
   - symbol index, go to definition, references, project-wide search
@@ -51,6 +51,8 @@ To build programs:
 - NDK 3.2 (dev/misc/NDK3.2.lha), GNU make in C: (dev/c/make-4.4.1.lha
   or dev/c/make_bin.lha, both tested)
 - for BASIC projects ACE BASIC (dev/basic/ace-basic.lha)
+- for Amiga E projects E-VO (dev/e/evo.lha); no other E compiler is
+  supported
 Optional:
 - AmiVCS 0.6 or newer for version control, 0.11 for conflicts and
   diff (dev/misc/AmiVCS.lha)
@@ -67,6 +69,9 @@ The user interface is German for now; localization is planned.
 
 History
 -------
+0.10 Amiga E projects with the compiler E-VO; ACE root and E-VO root in
+     the settings; the tabs on the left switch again after opening a
+     project
 0.9  own program icon, plus versions for 640x512 and in colour (drawer
      Icons)
 0.8  new projects from eight templates; assembler starter links again
@@ -94,9 +99,10 @@ History
 Deutsch
 -------
 AmigaIDE ist eine MUI-Entwicklungsumgebung fuer AmigaOS 3.x fuer C,
-Assembler und ACE BASIC mit vbcc, vasm und vlink: Projekte, Editor mit
+Assembler und ACE BASIC mit vbcc, vasm und vlink sowie fuer Amiga E
+mit E-VO (dev/e/evo.lha): Projekte, Editor mit
 Hervorhebung, Symbolindex, Suche, Build mit Fehlerliste, Autodoc-Hilfe,
-Disassembler, Memory Map, Versionsverwaltung mit AmiVCS und acht
+Disassembler, Memory Map, Versionsverwaltung mit AmiVCS und neun
 Projektvorlagen. Dieselben
 Projekte (.aproj) oeffnet auch die Qt-Fassung auf macOS, Linux und
 Windows (AmiDevIDE).

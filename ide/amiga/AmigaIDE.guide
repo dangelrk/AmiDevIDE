@@ -1,10 +1,10 @@
 @database AmigaIDE.guide
-@$VER: AmigaIDE.guide 0.9 (23.12.2026)
+@$VER: AmigaIDE.guide 0.10 (31.12.2026)
 @author "AmiDevIDE"
 @(c) "GPL-3.0"
 @node Main "AmigaIDE - Anleitung"
 
-                         @{b}AmigaIDE 0.9@{ub}
+                         @{b}AmigaIDE 0.10@{ub}
    Entwicklungsumgebung für vbcc, vasm, vlink, ACE BASIC und Amiga E
 
 Experimentelle Software: entwickelt mit Hilfe von Claude (KI-Assistent
@@ -40,9 +40,9 @@ zuerst mit Kopien der Daten ausprobieren; Benutzung auf eigene Gefahr.
 @{b}Überblick@{ub}
 
 AmigaIDE ist eine Entwicklungsumgebung für AmigaOS 3.x mit MUI-
-Oberfläche. Sie verwaltet Projekte aus C-, Assembler- und ACE-BASIC-
-Quellen, erzeugt daraus ein Makefile und baut es mit GNU make, vbcc,
-vasm und vlink.
+Oberfläche. Sie verwaltet Projekte aus C-, Assembler-, ACE-BASIC- und
+Amiga-E-Quellen, erzeugt daraus ein Makefile und baut es mit GNU make, vbcc,
+vasm und vlink oder mit E-VO.
 
 Dieselbe Projektdatei (.aproj) lässt sich auch mit der Qt-Version von
 AmigaIDE auf einem PC oder Mac bauen. Beide Versionen teilen sich den
@@ -1026,6 +1026,17 @@ Systems kommen aus EModules:.
 @node Geschichte "Versionsgeschichte"
 
 @{b}Versionsgeschichte@{ub}
+
+0.10 (31.12.2026)
+  - Amiga E mit dem Compiler E-VO: Projektsprache, Vorlage, Module in
+    der richtigen Reihenfolge, Fehler mit Datei und Zeile, siehe
+    @{" Amiga E (E-VO) " link Evo}.
+  - Einstellungen: ACE-Root und E-VO-Root. Bei den SDK-Pfaden steht
+    der Standard jetzt im Feld.
+  - Nach dem Öffnen eines Projekts wechselten die linken Reiter
+    manchmal die Seite nicht mehr. Behoben.
+  - Qt-IDE: Amiga E mit Syntaxfarben; gebaut wird mit vamos. Fehlt
+    es, geht nur der Build von E-Projekten nicht.
 
 0.9 (23.12.2026)
   - Eigenes Icon für AmigaIDE, dazu Fassungen für 640x512 und in

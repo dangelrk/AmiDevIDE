@@ -52,7 +52,7 @@
   (set #fehlt (cat #fehlt "TextEditor.mcc (dev/mui/MCC_TextEditor-15.56.lha)\n")))
 
 (message "\nAmigaIDE @VERSION@ - Entwicklungsumgebung\n"
-         "für vbcc, vasm, vlink und ACE BASIC\n\n"
+         "für vbcc, vasm, vlink, ACE BASIC und E-VO\n\n"
          "Zum Übersetzen braucht sie außerdem vbcc,\n"
          "das NDK 3.2 und GNU make (siehe ReadMe)."
          (if (> (strlen #fehlt) 0)

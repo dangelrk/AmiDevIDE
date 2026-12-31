@@ -1,10 +1,10 @@
 @database AmigaIDE_english.guide
-@$VER: AmigaIDE_english.guide 0.9 (23.12.2026)
+@$VER: AmigaIDE_english.guide 0.10 (31.12.2026)
 @author "AmiDevIDE"
 @(c) "GPL-3.0"
 @node Main "AmigaIDE - Manual"
 
-                         @{b}AmigaIDE 0.9@{ub}
+                         @{b}AmigaIDE 0.10@{ub}
    Development environment for vbcc, vasm, vlink, ACE BASIC and Amiga E
 
 The programs' user interface is in German. This manual quotes their
@@ -43,9 +43,9 @@ try it with copies of your data first; use at your own risk.
 @{b}Overview@{ub}
 
 AmigaIDE is a development environment for AmigaOS 3.x with an MUI
-interface. It manages projects made of C, assembler and ACE BASIC
-sources, generates a Makefile from them and builds it with GNU make,
-vbcc, vasm and vlink.
+interface. It manages projects made of C, assembler, ACE BASIC and
+Amiga E sources, generates a Makefile from them and builds it with GNU make,
+vbcc, vasm and vlink, or with E-VO.
 
 The same project file (.aproj) can also be built with the Qt version
 of AmigaIDE on a PC or Mac. Both versions share the entire program
@@ -1053,6 +1053,17 @@ EModules:.
 @node Geschichte "Version history"
 
 @{b}Version history@{ub}
+
+0.10 (31.12.2026)
+  - Amiga E with the compiler E-VO: project language, template,
+    modules in the right order, errors with file and line, see
+    @{" Amiga E (E-VO) " link Evo}.
+  - Settings: ACE root and E-VO root. The SDK paths now show the
+    default in the field.
+  - After opening a project, the tabs on the left sometimes no longer
+    switched pages. Fixed.
+  - Qt IDE: Amiga E with syntax colours; it is built with vamos.
+    Without it, only building E projects does not work.
 
 0.9 (23.12.2026)
   - Own icon for AmigaIDE, plus versions for 640x512 and in colour
