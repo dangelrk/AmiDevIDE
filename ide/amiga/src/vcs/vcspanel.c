@@ -159,21 +159,27 @@ static void pending_free(Pending *p)
 static void start_next(void);
 
 /* queue or start a job; writes are refused while anything else runs */
-/* The hint above the lists has 0 to 3 lines. MUI measures a Text object's
- * height when the window is laid out, so a longer text set later was cut
- * off or slid under the next object (more so with a bigger font): change
- * it inside InitChange/ExitChange of its group, which lays it out anew. */
+/* The hint above the lists always fills INFO_LINES lines, so that its
+ * height never changes. MUI measures a Text object when the window is laid
+ * out: a longer text set later is cut off. Laying the page out anew with
+ * InitChange/ExitChange is no way out -- done while another page of the
+ * register is in front, the register no longer switches pages. */
+#define INFO_LINES 3
+
 static void set_info(const char *text)
 {
-    static char last[200] = "\1";
-    Object *parent = NULL;
-    if (strncmp(last, text, sizeof(last) - 1) == 0) return;   /* no needless relayout */
-    strncpy(last, text, sizeof(last) - 1);
-    last[sizeof(last) - 1] = '\0';
-    get(g_info, MUIA_Parent, &parent);
-    if (parent) DoMethod(parent, MUIM_Group_InitChange);
-    set(g_info, MUIA_Text_Contents, text);
-    if (parent) DoMethod(parent, MUIM_Group_ExitChange);
+    char padded[200];
+    int lines = 1;
+    char *s;
+
+    strncpy(padded, text, sizeof(padded) - INFO_LINES);
+    padded[sizeof(padded) - INFO_LINES] = '\0';
+    for (s = padded; *s; ++s)
+        if (*s == '\n') ++lines;
+    for (; lines < INFO_LINES; ++lines)
+        *s++ = '\n';
+    *s = '\0';
+    set(g_info, MUIA_Text_Contents, padded);
 }
 
 static int run_job(AideVcsOp op, const AideStrList *items, const char *message, int flag, const char *workDir)
@@ -699,7 +705,7 @@ static void tick(void)
 
 Object *vcspanel_create_page(void)
 {
-    g_info = TextObject, MUIA_Text_Contents, "", End;
+    g_info = TextObject, MUIA_Text_Contents, "\n\n", End; /* INFO_LINES high */
     g_branch = TextObject, MUIA_Text_Contents, "", End;
     g_refreshBtn = SimpleButton("Aktualisieren");
     g_initBtn = SimpleButton("Anlegen");   /* Repository; kurz, die Spalte bleibt schmal */
