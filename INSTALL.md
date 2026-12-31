@@ -182,7 +182,7 @@ gesucht.
 ### Windows (Qt-IDE und Toolchain getestet)
 
 Gebaut wird nativ mit dem Qt Online Installer und dessen MinGW; MSYS2 wird
-nicht gebraucht. Unter Windows 11 mit Qt 6.12.0 und MinGW 15.1 baut die
+nicht gebraucht. Unter Windows 11 mit Qt 6.12.1 und MinGW 15.1 baut die
 Qt-IDE, und alle 20 Test-Suites laufen durch. Auch `acd-toolchain` läuft
 durch (getestet offline mit `-DACD_OFFLINE=ON` und den Archiven in
 `var/downloads/`); `acd-doctor` übersetzt und linkt damit eine
@@ -190,7 +190,7 @@ AmigaOS-Executable.
 
 Voraussetzungen:
 
-- **Qt** über den Qt Online Installer, mit „Qt 6.12 → MinGW 15.1.0 64-bit“
+- **Qt** über den Qt Online Installer, mit „Qt 6.12.1 → MinGW 15.1.0 64-bit“
   sowie unter „Build Tools“ „MinGW 15.1.0 64-bit“, „CMake“ und „Ninja“
 - **Python 3.11+** von python.org (getestet: 3.13). Ist `python` nicht im
   `PATH` oder landet es beim Microsoft-Store-Platzhalter, den Pfad mit
