@@ -28,6 +28,9 @@ private slots:
     void declarations();
     void commentsAndStrings();
     void modulesAndOptModule();
+    void slashComments();
+    void backToCIsSaved();
+    void cleanKeepsModulesWithoutSource();
     void goldenHost();
     void goldenAmiga();
     void amigaRootOfTheUsersOwn();
@@ -152,6 +155,38 @@ void TstEvo::commentsAndStrings()
     QCOMPARE(r.symbols[0].name, QStringLiteral("main"));
     QCOMPARE(r.symbols[1].name, QStringLiteral("e"));
     QCOMPARE(r.symbols[1].line, 6);
+}
+
+// E-VO also takes // for a comment, to the end of the line.
+void TstEvo::slashComments()
+{
+    auto r = EvoSymbolParser::parse(QStringLiteral("MODULE '*greet', // first, PROC x()\n       '*calc'\nPROC main() IS 0\n"),
+                                    QStringLiteral("/p/a.e"));
+    QCOMPARE(r.modules, QStringList({"*greet", "*calc"}));
+    QCOMPARE(r.symbols.size(), 1);
+    QVERIFY(EvoSymbolParser::parse("// helpers, sums,\nOPT MODULE\n", "/p/a.e").isModule);
+    QVERIFY(EvoSymbolParser::parse("// see src/*.e\nOPT MODULE\n", "/p/a.e").isModule);
+    QVERIFY(EvoSymbolParser::parse("MODULE 'a//b'\nOPT MODULE\n", "/p/a.e").isModule);
+}
+
+void TstEvo::backToCIsSaved()
+{
+    Project p = project("back", {"src/main.e"});
+    Project q;
+    QVERIFY(q.load(p.filePath()));
+    QCOMPARE(q.language, ProjectLanguage::Evo);
+    q.language = ProjectLanguage::C;
+    QVERIFY(q.save(p.filePath()));
+    Project again;
+    QVERIFY(again.load(p.filePath()));
+    QCOMPARE(again.language, ProjectLanguage::C);
+}
+
+void TstEvo::cleanKeepsModulesWithoutSource()
+{
+    write("only/main.e", "PROC main() IS 0\n");
+    const QString text = makefile(project("only", {"main.e", "gone.e"}), AIDE_MAKE_DIALECT_POSIX);
+    QVERIFY(!text.mid(text.indexOf("\nclean:")).contains("gone.m"));
 }
 
 void TstEvo::modulesAndOptModule()
@@ -306,6 +341,7 @@ void TstEvo::consoleOutputIsCleaned()
 {
     QCOMPARE(EvoDiagnostics::cleanLine("0\r10\rlinking arrays ..."), QStringLiteral("linking arrays ..."));
     QCOMPARE(EvoDiagnostics::cleanLine("a\x1b[43;32m:\x1b[0m="), QStringLiteral("a:="));
+    QCOMPARE(EvoDiagnostics::cleanLine(QString::fromUtf8("[1/1] src/\xD0\x9B" "ampa.e")), QString::fromUtf8("[1/1] src/\xD0\x9B" "ampa.e"));
     QCOMPARE(EvoDiagnostics::cleanLine("no errors\r"), QStringLiteral("no errors"));
 }
 

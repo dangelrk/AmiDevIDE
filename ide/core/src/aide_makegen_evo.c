@@ -471,7 +471,7 @@ char *aide_makegen_evo_generate(const AideToolchainConfig *toolchain, const Aide
     aide_str_append(&s, amiga ? "clean :\n" : "clean:\n");
     append_delete(&s, "$(TARGET)", "", amiga);
     for (i = 0; i < b.count; ++i)
-        if (is_module(&b, i))
+        if (is_module(&b, i) && b.units[i].read) /* without its source it could not come back */
             append_delete(&s, b.units[i].base, ".m", amiga);
     aide_str_append(&s, amiga ? "\n.PHONY : all notes clean\n" : "\n.PHONY: all notes clean\n");
 

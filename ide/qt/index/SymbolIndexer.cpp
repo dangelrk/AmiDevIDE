@@ -49,7 +49,10 @@ void SymbolIndexer::indexFile(const QString &absolutePath)
         for (const QString &module : result.modules) {
             if (!module.startsWith(QLatin1Char('*')))
                 continue;
-            const QString resolved = IncludeGraph::resolveInclude(module.mid(1) + QStringLiteral(".e"),
+            QString name = module.mid(1);
+            if (name.startsWith(QLatin1Char('/'))) // AmigaDOS: one drawer up
+                name.prepend(QLatin1String(".."));
+            const QString resolved = IncludeGraph::resolveInclude(name + QStringLiteral(".e"),
                                                                   false, fileDir, m_includePaths);
             if (!resolved.isEmpty())
                 resolvedIncludes << resolved;

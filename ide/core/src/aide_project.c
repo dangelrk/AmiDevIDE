@@ -262,6 +262,8 @@ static char *to_json(const AideProject *p, const char *raw_json_passthrough, int
      * already means. */
     if (p->language != AIDE_LANG_C)
         json_object_set_string(obj, "language", language_to_string(p->language));
+    else
+        json_object_remove(obj, "language"); /* the old one, from the passthrough */
 
     sub = json_value_init_object();
     subObj = json_value_get_object(sub);

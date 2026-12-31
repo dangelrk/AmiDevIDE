@@ -50,7 +50,7 @@ EvoHighlighter::EvoHighlighter(QTextDocument *parent, const EditorTheme &theme)
 void EvoHighlighter::highlightBlock(const QString &text)
 {
     static const QRegularExpression preprocessor(QStringLiteral("^\\s*#\\s*[a-z]+"));
-    static const QRegularExpression label(QStringLiteral("^\\s*([A-Za-z_]\\w*):\\s*(->.*|/\\*.*)?$"));
+    static const QRegularExpression label(QStringLiteral("^\\s*([A-Za-z_]\\w*):\\s*(->.*|//.*|/\\*.*)?$"));
 
     const int n = int(text.size());
     int depth = qMax(0, previousBlockState());
@@ -87,7 +87,8 @@ void EvoHighlighter::highlightBlock(const QString &text)
                 }
             }
             setFormat(start, i - start, m_commentFormat);
-        } else if (c == QLatin1Char('-') && next == QLatin1Char('>')) {
+        } else if ((c == QLatin1Char('-') && next == QLatin1Char('>'))
+                   || (c == QLatin1Char('/') && next == QLatin1Char('/'))) {
             setFormat(i, n - i, m_commentFormat);
             i = n;
         } else if (c == QLatin1Char('\'') || c == QLatin1Char('"')) {

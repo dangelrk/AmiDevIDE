@@ -38,7 +38,7 @@ static char *mask_text(const char *text)
     while (m[i]) {
         if (m[i] == '\r') {
             m[i++] = ' ';
-        } else if (m[i] == '-' && m[i + 1] == '>') {
+        } else if ((m[i] == '-' && m[i + 1] == '>') || (m[i] == '/' && m[i + 1] == '/')) {
             while (m[i] && m[i] != '\n')
                 m[i++] = ' ';
         } else if (m[i] == '/' && m[i + 1] == '*') {

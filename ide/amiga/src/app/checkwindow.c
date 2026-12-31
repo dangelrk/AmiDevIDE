@@ -413,7 +413,7 @@ static void fill(Object *g)
             char *v;
             file_version(evo, NULL, ver, sizeof(ver));
             for (v = ver; *v; ++v)
-                if (v > ver && *v == 'v' && v[1] >= '0' && v[1] <= '9') {
+                if (v >= ver + 5 && *v == 'v' && v[1] >= '0' && v[1] <= '9') {
                     memmove(ver + 5, v + 1, strlen(v + 1) + 1);
                     memcpy(ver, "E-VO ", 5);
                     break;

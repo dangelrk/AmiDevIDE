@@ -32,7 +32,8 @@ char *aide_evodiag_clean_line(const char *line)
         if (c == '\r') {
             if (line[i + 1])
                 aide_str_clear(&s);
-        } else if (c == 0x9b || (c == 0x1b && line[i + 1] == '[')) {
+        } else if ((c == 0x9b && !(i > 0 && (unsigned char)line[i - 1] >= 0x80)) /* not inside UTF-8 */
+                   || (c == 0x1b && line[i + 1] == '[')) {
             if (c == 0x1b)
                 ++i;
             while (line[i + 1] && !isalpha((unsigned char)line[i + 1]))
