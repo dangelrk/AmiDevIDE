@@ -23,6 +23,7 @@ private slots:
     void clearsPathsDerivedFromTheOldRoot();
     void keepsPathsThatStillExist();
     void reportsNothingWhenThereIsNothingToDo();
+    void aceRootIsOptionalAndHealed();
 
 private:
     QTemporaryDir m_dir;
@@ -140,6 +141,35 @@ void TstAppSettings::reportsNothingWhenThereIsNothingToDo()
     // A fresh install has no stored paths at all; migration must stay quiet
     // rather than announce defaults it never changed.
     QVERIFY(AppSettings::instance().migrateStaleSettings().isEmpty());
+}
+
+void TstAppSettings::aceRootIsOptionalAndHealed()
+{
+    AppSettings &settings = AppSettings::instance();
+    const QString root = makeToolchain(QStringLiteral("with-ace"));
+    settings.setToolchainRoot(root);
+    QCOMPARE(settings.aceRoot(), QString());
+    QCOMPARE(settings.aceSdkDir(), root + QStringLiteral("/sdk/ACE"));
+
+    const QString ace = m_dir.filePath(QStringLiteral("ace"));
+    QDir().mkpath(ace + QStringLiteral("/bin"));
+    QDir().mkpath(ace + QStringLiteral("/sdk/ACE"));
+    QVERIFY(!AppSettings::looksLikeAce(ace));
+    QFile program(ace + QStringLiteral("/bin/ace"));
+    QVERIFY(program.open(QIODevice::WriteOnly));
+    program.close();
+    QVERIFY(AppSettings::looksLikeAce(ace));
+
+    settings.setAceRoot(ace);
+    QVERIFY(settings.migrateStaleSettings().isEmpty());
+    QCOMPARE(settings.aceSdkDir(), ace + QStringLiteral("/sdk/ACE"));
+
+    const QString gone = m_dir.filePath(QStringLiteral("no-ace"));
+    settings.setAceRoot(gone);
+    const QStringList changes = settings.migrateStaleSettings();
+    QCOMPARE(changes.size(), 1);
+    QVERIFY(changes.first().contains(gone));
+    QCOMPARE(settings.aceRoot(), QString());
 }
 
 QTEST_MAIN(TstAppSettings)

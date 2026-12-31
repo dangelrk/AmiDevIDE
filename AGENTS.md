@@ -108,6 +108,12 @@ dialect decides, never the `.aproj`: the host dialect uses `yap -g`,
 `ACElib:`, no `-g`, and for 68000 an `OPTION 2-` joined in front of the
 preprocessed text. `tst_makefilegenerator` pins both.
 
+**ACE can live outside its default place.** `aide_toolchain_set_ace_root()`;
+QSettings `toolchain/aceRoot` (Qt, layout `bin/ace` + `sdk/ACE`),
+`ENVARC:AmigaIDE/aceroot` (MUI, layout `bin/ace` + `lib`). ACE as shipped has
+`ACE:`, `ACEbmaps:` and `ACEinclude:` compiled in, so the MUI IDE sets missing
+assigns from the root before a BASIC build and never changes existing ones.
+
 **`LONG` is exactly 32 bits on the host and `long` under vbcc.** After any
 change to ACE's `src/ace/c/`, run **both**:
 

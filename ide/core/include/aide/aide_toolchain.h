@@ -11,10 +11,19 @@ extern "C" {
 
 typedef struct AideToolchainConfig {
     char *root;
+    char *aceRoot; /* NULL = ACE BASIC in its default place, see below */
 } AideToolchainConfig;
 
 void aide_toolchain_init(AideToolchainConfig *tc, const char *root);
 void aide_toolchain_free(AideToolchainConfig *tc);
+
+/* ACE BASIC somewhere else than its default place. The default is `root`
+ * itself on the host and the ACE:/ACElib: assigns on the Amiga; NULL, ""
+ * or "ACE:" selects it. The layout below ace_root differs as ACE itself
+ * does: host bin/{ace,yap} + sdk/ACE (as its "install" target makes it),
+ * Amiga bin/{ace,yap} + lib (the drawer from Aminet). A trailing '/' is
+ * dropped -- to AmigaDOS "Work:ACE/" + "/bin" would be the parent. */
+void aide_toolchain_set_ace_root(AideToolchainConfig *tc, const char *ace_root);
 
 /* ".exe" when built for Windows, "" otherwise -- decided at compile time
  * via #ifdef _WIN32/__CYGWIN__, matching Q_OS_WIN's scope exactly. */
@@ -28,7 +37,8 @@ char *aide_toolchain_vlink_path(const AideToolchainConfig *tc);
 char *aide_toolchain_include_dir(const AideToolchainConfig *tc);
 char *aide_toolchain_lib_dir(const AideToolchainConfig *tc);
 
-/* ACE BASIC, installed next to vbcc under the same root by the ACE repo's
+/* ACE BASIC on the host, below aceRoot if set, else next to vbcc under
+ * the same root, as installed by the ACE repo's
  * "make -f Makefile-host install": bin/{ace,yap} plus an sdk/ACE tree. */
 char *aide_toolchain_ace_path(const AideToolchainConfig *tc);
 char *aide_toolchain_yap_path(const AideToolchainConfig *tc);

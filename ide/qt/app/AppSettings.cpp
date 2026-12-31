@@ -37,6 +37,15 @@ bool AppSettings::looksLikeToolchain(const QString &dir)
     return QFileInfo::exists(vc) || QFileInfo::exists(vc + QStringLiteral(".exe"));
 }
 
+bool AppSettings::looksLikeAce(const QString &dir)
+{
+    if (dir.isEmpty())
+        return false;
+    const QString ace = dir + QStringLiteral("/bin/ace");
+    return (QFileInfo::exists(ace) || QFileInfo::exists(ace + QStringLiteral(".exe")))
+        && QFileInfo(dir + QStringLiteral("/sdk/ACE")).isDir();
+}
+
 QString AppSettings::detectToolchainRoot()
 {
     // amigaide is deployed into <toolchain>/bin, so walking up from the
@@ -72,6 +81,13 @@ QStringList AppSettings::migrateStaleSettings()
     }
 
     const QString root = toolchainRoot();
+
+    const QString ace = s.value(QStringLiteral("toolchain/aceRoot")).toString();
+    if (!ace.isEmpty() && !looksLikeAce(ace)) {
+        s.remove(QStringLiteral("toolchain/aceRoot"));
+        changes << QObject::tr("ACE BASIC not found at %1 -- using the one in the toolchain")
+                       .arg(ace);
+    }
 
     const QString amivcs = s.value(QStringLiteral("vcs/amivcs")).toString();
     if (!amivcs.isEmpty() && !QFileInfo(amivcs).isExecutable()) {
@@ -130,6 +146,27 @@ void AppSettings::setToolchainRoot(const QString &path)
 {
     QSettings s;
     s.setValue(QStringLiteral("toolchain/root"), path);
+}
+
+QString AppSettings::aceRoot() const
+{
+    QSettings s;
+    return s.value(QStringLiteral("toolchain/aceRoot")).toString();
+}
+
+void AppSettings::setAceRoot(const QString &path)
+{
+    QSettings s;
+    if (path.isEmpty())
+        s.remove(QStringLiteral("toolchain/aceRoot"));
+    else
+        s.setValue(QStringLiteral("toolchain/aceRoot"), path);
+}
+
+QString AppSettings::aceSdkDir() const
+{
+    const QString ace = aceRoot();
+    return (ace.isEmpty() ? toolchainRoot() : ace) + QStringLiteral("/sdk/ACE");
 }
 
 QString AppSettings::makeProgram() const

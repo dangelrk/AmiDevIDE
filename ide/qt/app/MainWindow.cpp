@@ -528,7 +528,7 @@ void MainWindow::showAboutDialog()
         this, tr("About AmigaIDE"),
         tr("<h3>AmigaIDE</h3>"
            "<p>Version %1</p>"
-           "<p>A native Qt6 IDE for the vbcc/vasm/vlink AmigaOS m68k cross-compile toolchain.</p>"
+           "<p>A native Qt6 IDE for the AmigaOS m68k cross-compile toolchain: vbcc/vasm/vlink for C and assembler, ACE BASIC for BASIC.</p>"
            "<p>%2</p>")
             .arg(QStringLiteral(AMIGAIDE_VERSION_FULL), QStringLiteral(AMIGAIDE_COPYRIGHT_STRING)));
 }
@@ -747,7 +747,7 @@ void MainWindow::onAutodocRequested(const QString &functionName)
     // before the symbol database so PRINT gives the language's help rather
     // than an unrelated identifier that happens to share the name.
     if (m_project && m_project->language == ProjectLanguage::Basic) {
-        m_aceQuickRef.load(AppSettings::instance().toolchainRoot() + QStringLiteral("/sdk/ACE"));
+        m_aceQuickRef.load(AppSettings::instance().aceSdkDir());
         const QString help = m_aceQuickRef.lookup(functionName);
         if (!help.isEmpty()) {
             m_helpDock->showPlainText(functionName.toUpper(), help);

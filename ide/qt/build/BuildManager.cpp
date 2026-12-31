@@ -35,7 +35,7 @@ void BuildManager::startMake(const Project &project, const QString &target)
     if (isRunning())
         return;
 
-    ToolchainConfig toolchain(AppSettings::instance().toolchainRoot());
+    ToolchainConfig toolchain(AppSettings::instance().toolchainRoot(), AppSettings::instance().aceRoot());
 
     // vc.cfg is read by vc, which only a C project ever invokes.
     if (project.language == ProjectLanguage::C

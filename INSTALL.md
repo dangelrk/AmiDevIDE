@@ -47,7 +47,7 @@ herauszufinden, ob etwas fehlt.
 | Roadshow SDK | 1.8 | `https://www.amigafuture.de/app.php/dlext/details?df_id=3658` (Download-Formular) | **manuell** nach `var/downloads/` legen, dann automatisch entpackt; fehlt es, nur eine Warnung (§5) | `toolchain/sdk/Roadshow/` |
 | Kickstart-ROM, Workbench-HDF | – | **nur du selbst** (z. B. Amiga Forever) | **manuell** (§7) | `var/emu/...` |
 | FS-UAE | – | `https://fs-uae.net/download/` | manuell, optional | Systeminstallation |
-| Qt 6 | 6.11.1 auf macOS verifiziert | `https://www.qt.io/download-qt-installer-oss` oder Paketmanager | manuell, nur für die IDE | beliebig, per `CMAKE_PREFIX_PATH` |
+| Qt 6 | 6.12.1 auf macOS verifiziert | `https://www.qt.io/download-qt-installer-oss` oder Paketmanager | manuell, nur für die IDE | beliebig, per `CMAKE_PREFIX_PATH` |
 
 Versionen und SHA-256 der automatisch geladenen Archive stehen in
 `bootstrap/sources.lock.json`. Die Quelldefinitionen stehen in
@@ -143,7 +143,7 @@ Gemeinsam für alle Hosts (aus `CMakeLists.txt` und `bootstrap/` abgeleitet):
 | `curl` oder `wget` | – | Fallback, falls Pythons TLS keine CA-Liste hat |
 | `git` | – | Clone; **Pflicht** für das Einspielen der ACE-Patches (`git am`) |
 | `tclsh` (Tcl 8.5+) | – | optional: erzeugt die SQLite-Amalgamation für `acd-sqlite`; fehlt es, wird SQLite3 mit einer Warnung übersprungen |
-| C++20-Compiler + Qt 6 (Widgets, Concurrent, Test) | Qt 6.11.1 verifiziert | nur für die Qt-IDE und die Tests |
+| C++20-Compiler + Qt 6 (Widgets, Concurrent, Test) | Qt 6.12.1 verifiziert | nur für die Qt-IDE und die Tests |
 | FS-UAE | – | optional, zum Testen im Emulator |
 
 ### macOS (verifiziert)
@@ -155,7 +155,7 @@ pip3 install certifi                   # optional: TLS-CA für python.org-Python
 ```
 
 Qt 6 über den Online-Installer (`https://www.qt.io/download-qt-installer-oss`),
-z. B. nach `~/Qt/6.11.1/macos`, oder `brew install qt` (ungeprüft).
+z. B. nach `~/Qt/6.12.1/macos`, oder `brew install qt` (ungeprüft).
 FS-UAE: `https://fs-uae.net/download/` → `FS-UAE.app` nach `/Applications`.
 
 ### Linux (nicht end-to-end getestet)
@@ -197,9 +197,9 @@ Voraussetzungen:
 - **Git for Windows**; gebaut wird in der Git-Bash
 
 ```sh
-export PATH="/c/Qt/Tools/mingw1510_64/bin:/c/Qt/6.12.0/mingw_64/bin:/c/Qt/Tools/CMake_64/bin:/c/Qt/Tools/Ninja:/c/Program Files/Python313:/c/Program Files/7-Zip:$PATH"
+export PATH="/c/Qt/Tools/mingw1510_64/bin:/c/Qt/6.12.1/mingw_64/bin:/c/Qt/Tools/CMake_64/bin:/c/Qt/Tools/Ninja:/c/Program Files/Python313:/c/Program Files/7-Zip:$PATH"
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_PREFIX_PATH=C:/Qt/6.12.0/mingw_64 \
+      -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64 \
       -DACD_MAKE=C:/Qt/Tools/mingw1510_64/bin/mingw32-make.exe
 cmake --build build
 cd build && ctest
@@ -370,7 +370,7 @@ ungetestet).
 
 ```sh
 ./install.sh                              # sucht Qt selbst
-./install.sh --qt ~/Qt/6.11.1/macos       # oder mit Pfad
+./install.sh --qt ~/Qt/6.12.1/macos       # oder mit Pfad
 ```
 
 Erledigt §6.2 bis §6.8 in einem Lauf: prüft die Voraussetzungen aus §3 und
@@ -391,7 +391,7 @@ Die Einzelschritte:
 
 ```sh
 cmake -B build                                            # nur Toolchain
-cmake -B build -DCMAKE_PREFIX_PATH=$HOME/Qt/6.11.1/macos  # mit Qt-IDE
+cmake -B build -DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.1/macos  # mit Qt-IDE
 ```
 
 Optionen: `ACD_TOOLCHAIN_PREFIX`, `ACD_VAR_DIR`, `ACD_BUILD_IDE_QT` (ON,
@@ -679,7 +679,17 @@ Die MUI-IDE speichert ihre Einstellungen in `ENVARC:AmigaIDE/`:
 |---|---|
 | `AmigaIDE/make` | `make` |
 | `AmigaIDE/sdkroot` | `SDK:` |
-| `AmigaIDE/vbccroot` | `vbcc:` |
+| `AmigaIDE/vbccroot` | `vbcc:` (nur vbcc, vasm, vlink) |
+| `AmigaIDE/aceroot` | `ACE:` |
+
+Mit einem eigenen `aceroot` (z. B. `Work:ACE`) nennt das Makefile `ace`,
+`yap` und die Libraries über diesen Pfad. `ACEbmaps:`, `ACEinclude:` und
+`ACE:` sind in ACE fest eingebaut; fehlende setzt die IDE beim Build eines
+BASIC-Projekts selbst, vorhandene ändert sie nicht.
+
+In der Qt-IDE heißt das Feld *Options ▸ Global Settings ▸ ACE BASIC root*:
+ein Verzeichnis mit `bin/ace` und `sdk/ACE` (so legt es `make install` von
+ACE an). Leer = im Toolchain-Verzeichnis.
 
 ---
 

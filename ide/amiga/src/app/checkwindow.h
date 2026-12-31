@@ -21,6 +21,7 @@
  * registry/project do). projectSdks may be NULL (no project). */
 typedef struct CheckContext {
     const char *toolchainRoot;   /* "vbcc:" */
+    const char *aceRoot;         /* "ACE:" */
     const char *sdkRoot;         /* "SDK:" */
     const char *makeProgram;     /* "make" or a path */
     const char *amivcsProgram;   /* "amivcs" or a path */

@@ -572,13 +572,14 @@ Diese Einstellungen gelten für alle Projekte.
 
   Make-Programm    Standard "make"
   SDK-Root         Standard "SDK:"
-  Toolchain-Root   Standard "vbcc:"
+  Toolchain-Root   Standard "vbcc:" (nur vbcc, vasm und vlink)
+  ACE-Root         Standard "ACE:" (leer = Standard)
   AmiVCS-Programm  Standard "amivcs" (leer = Standard)
   AmiVCS-GUI       Standard "amivcs-gui" (leer = Standard)
 
 Make-Programm, SDK-Root und Toolchain-Root dürfen nicht leer sein.
-Gespeichert wird in ENVARC:AmigaIDE/ (make, sdkroot, vbccroot, amivcs,
-amivcs-gui), die Werte gelten also auch nach einem Neustart.
+Gespeichert wird in ENVARC:AmigaIDE/ (make, sdkroot, vbccroot, aceroot,
+amivcs, amivcs-gui), die Werte gelten also auch nach einem Neustart.
 
 @{u}Seite SDK-Pfade@{uu}
 
@@ -595,7 +596,8 @@ vorderen Ebenen: Ist Work:MUI der Inhalt des Developer-Ordners von
 MUI, wird statt Work:MUI/Developer/C/Include eben Work:MUI/C/Include
 genommen.
 
-Ein leeres Feld heißt "Standard" (die Hilfeblase am Feld zeigt ihn).
+Ohne eigenen Ordner zeigt das Feld den Standard unter SDK-Root. Wer
+das Feld leert, bekommt nach OK wieder den Standard.
 Nichts davon ist Pflicht. Gespeichert wird je SDK in
 ENVARC:AmigaIDE/sdkroot-<id>, z. B. sdkroot-ndk-3.2. Ob alles gefunden
 wird, zeigt Projekt > Installation prüfen...
@@ -873,6 +875,14 @@ Nötige Assigns:
   Assign ACEbmaps: ACE:bmaps
   Assign ACEinclude: ACE:include
   Path ACE:bin ADD
+
+Statt der Assigns genügt auch der Ordner von ACE unter
+@{" Einstellungen " link Einstellungen} > ACE-Root, z. B. Work:ACE. Das
+Makefile nennt ace, yap und die Libraries dann mit diesem Pfad. Weil
+ACE selbst einige Assigns fest eingebaut hat, setzt AmigaIDE beim
+Build eines BASIC-Projekts die fehlenden der vier Assigns auf diesen
+Ordner (bis zum Neustart). Vorhandene bleiben unverändert; zeigt einer
+woanders hin, steht im Register "Ausgabe" eine Warnung.
 
 Besonderheiten gegenüber der Qt-Version auf dem PC:
 

@@ -60,6 +60,15 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     toolchainForm->addRow(tr("Toolchain root:"),
                            pathRow(toolchainGroup, m_toolchainRootEdit, settings.toolchainRoot(),
                                    this, SLOT(browseToolchainRoot())));
+    // Optional: empty means ACE BASIC lives in the toolchain root, which the
+    // field shows in grey, like the SDK locations on the other page.
+    toolchainForm->addRow(tr("ACE BASIC root:"),
+                           pathRow(toolchainGroup, m_aceRootEdit, settings.aceRoot(),
+                                   this, SLOT(browseAceRoot())));
+    m_aceRootEdit->setPlaceholderText(m_toolchainRootEdit->text());
+    m_aceRootEdit->setClearButtonEnabled(true);
+    m_aceRootEdit->setToolTip(tr("Directory with bin/ace and sdk/ACE. Empty: the toolchain root."));
+    connect(m_toolchainRootEdit, &QLineEdit::textChanged, m_aceRootEdit, &QLineEdit::setPlaceholderText);
     toolchainForm->addRow(tr("make program:"),
                            pathRow(toolchainGroup, m_makeProgramEdit, settings.makeProgram(),
                                    this, SLOT(browseMakeProgram())));
@@ -220,6 +229,15 @@ void SettingsDialog::browseToolchainRoot()
         m_toolchainRootEdit->setText(dir);
 }
 
+void SettingsDialog::browseAceRoot()
+{
+    const QString start = m_aceRootEdit->text().trimmed().isEmpty() ? m_toolchainRootEdit->text()
+                                                                  : m_aceRootEdit->text().trimmed();
+    const QString dir = QFileDialog::getExistingDirectory(this, tr("Select ACE BASIC Root"), start);
+    if (!dir.isEmpty())
+        m_aceRootEdit->setText(dir);
+}
+
 void SettingsDialog::browseAmivcs()
 {
     const QString path = QFileDialog::getOpenFileName(this, tr("Select amivcs Program"), m_amivcsEdit->text());
@@ -319,7 +337,17 @@ void SettingsDialog::removeSdk()
 
 void SettingsDialog::accept()
 {
+    const QString aceRoot = m_aceRootEdit->text().trimmed();
+    if (!aceRoot.isEmpty() && !AppSettings::looksLikeAce(aceRoot)) {
+        QMessageBox::warning(this, tr("ACE BASIC root"),
+                             tr("There is no ACE BASIC in\n%1\n\nThe directory must contain bin/ace and "
+                                "sdk/ACE. Leave the field empty to use the one in the toolchain.")
+                                 .arg(aceRoot));
+        return;
+    }
+
     AppSettings &settings = AppSettings::instance();
+    settings.setAceRoot(aceRoot);
     settings.setToolchainRoot(m_toolchainRootEdit->text());
     settings.setMakeProgram(m_makeProgramEdit->text());
     settings.setAmivcsProgram(m_amivcsEdit->text().trimmed());

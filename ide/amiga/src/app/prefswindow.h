@@ -2,9 +2,9 @@
 #define AIDE_MUI_PREFSWINDOW_H
 
 /* Global (not per-project) AmigaIDE settings window: make program name,
- * SDK root, toolchain root -- previously hardcoded in mainwindow.c
+ * SDK root, toolchain (vbcc) root, ACE root -- previously hardcoded in mainwindow.c
  * ("make", "SDK:", "vbcc:"). Persisted under ENVARC:AmigaIDE/{make,
- * sdkroot,vbccroot} (see prefswindow.c), read once at startup before
+ * sdkroot,vbccroot,aceroot} (see prefswindow.c), read once at startup before
  * aide_toolchain_init()/aide_sdk_append_builtins() run in
  * mainwindow_run().
  *
@@ -45,7 +45,9 @@ int prefswindow_handle_id(long id);
  * saved since. Never NULL, never empty. */
 const char *prefs_make_program(void);
 const char *prefs_sdk_root(void);
-const char *prefs_toolchain_root(void);
+const char *prefs_toolchain_root(void); /* vbcc only */
+/* ACE BASIC (optional tool): its drawer, default "ACE:" */
+const char *prefs_ace_root(void);
 /* AmiVCS (optional tool): the amivcs program, default "amivcs" (C:) */
 const char *prefs_amivcs_program(void);
 /* the AmiVCS GUI (amivcs-gui), started by Versionen > AmiVCS-GUI oeffnen */

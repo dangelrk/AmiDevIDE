@@ -10,7 +10,7 @@
 # (<toolchain>/bin/AmigaIDE.app) or takes it from Options > Settings.
 #
 # Usage:  tools/release/make_mac_dmg.sh   -> build/release/AmigaIDE-<version>-macOS.dmg
-# Needs:  Qt 6 (Homebrew, or the Qt online installer: QT_PREFIX=~/Qt/6.12.0/macos),
+# Needs:  Qt 6 (Homebrew, or the Qt online installer: QT_PREFIX=~/Qt/6.12.1/macos),
 #         CMake, Xcode command line tools.
 set -eu
 

@@ -44,7 +44,7 @@ file hello                                     # AmigaOS loadseg()ble executable
 To build the IDE as well, point CMake at a Qt 6 installation:
 
 ```sh
-cmake -B build -DCMAKE_PREFIX_PATH=$HOME/Qt/6.11.1/macos
+cmake -B build -DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.1/macos
 cmake --build build
 cd build && ctest
 ```

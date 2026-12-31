@@ -25,6 +25,8 @@ void toAideToolchain(const ToolchainConfig &tc, AideToolchainConfig *a)
 {
     const QByteArray rootUtf8 = tc.root().toUtf8();
     aide_toolchain_init(a, rootUtf8.constData());
+    const QByteArray aceUtf8 = tc.aceRoot().toUtf8();
+    aide_toolchain_set_ace_root(a, aceUtf8.constData());
 }
 
 void toAideSdkRegistry(AideSdkList *out)

@@ -1454,6 +1454,7 @@ static void do_check_sdks(void)
 {
     CheckContext ctx;
     ctx.toolchainRoot    = prefs_toolchain_root();
+    ctx.aceRoot          = prefs_ace_root();
     ctx.sdkRoot          = prefs_sdk_root();
     ctx.makeProgram      = prefs_make_program();
     ctx.amivcsProgram    = prefs_amivcs_program();
@@ -2962,6 +2963,68 @@ static void build_tick(void)
     build_timer_arm();
 }
 
+/* The Makefile names ace, yap and ACE's libraries by path, but ACE as
+ * shipped has its assigns compiled in: ACEbmaps: (LIBRARY), ACEinclude:
+ * (yap's <...>) and ACE: (icons, submods). With an ACE root of the
+ * user's own, whichever of them is missing is set from it, until the
+ * next reboot. An existing one belongs to the user and is never changed;
+ * if it leads to another ACE, the build's output says so. */
+static void ensure_ace_assigns(void)
+{
+    static const char *const names[]   = { "ACE", "ACElib", "ACEbmaps", "ACEinclude" };
+    static const char *const drawers[] = { "", "/lib", "/bmaps", "/include" };
+    struct Process *me = (struct Process *)FindTask(NULL);
+    APTR oldWindow = me->pr_WindowPtr;
+    AideStr msg;
+    int i;
+
+    if (!g_toolchain.aceRoot)
+        return;
+    aide_str_init(&msg);
+    me->pr_WindowPtr = (APTR)-1; /* no "please insert volume" */
+    for (i = 0; i < 4; ++i) {
+        AideStr path;
+        char assign[16];
+        BPTR want, have;
+
+        aide_str_init(&path);
+        aide_str_append(&path, g_toolchain.aceRoot);
+        if (drawers[i][0])
+            aide_str_append_path(&path, drawers[i]);
+        sprintf(assign, "%s:", names[i]);
+
+        want = Lock((CONST_STRPTR)path.data, ACCESS_READ);
+        have = Lock((CONST_STRPTR)assign, ACCESS_READ);
+        if (!want) {
+            aide_str_append(&msg, "Warnung: ");
+            aide_str_append(&msg, path.data);
+            aide_str_append(&msg, " fehlt (Einstellungen > ACE-Root)\n");
+        } else if (!have) {
+            /* on success the lock belongs to the assign */
+            if (AssignLock((CONST_STRPTR)names[i], want)) {
+                want = 0;
+            } else {
+                aide_str_append(&msg, "Warnung: Assign ");
+                aide_str_append(&msg, assign);
+                aide_str_append(&msg, " konnte nicht gesetzt werden\n");
+            }
+        } else if (SameLock(want, have) != LOCK_SAME) {
+            aide_str_append(&msg, "Warnung: Assign ");
+            aide_str_append(&msg, assign);
+            aide_str_append(&msg, " zeigt nicht auf ");
+            aide_str_append(&msg, path.data);
+            aide_str_append_char(&msg, '\n');
+        }
+        if (want) UnLock(want);
+        if (have) UnLock(have);
+        aide_str_free(&path);
+    }
+    me->pr_WindowPtr = oldWindow;
+    if (msg.len > 0)
+        DoMethod(g_outputEditor, MUIM_TextEditor_InsertText, (ULONG)msg.data, MUIV_TextEditor_InsertText_Bottom);
+    aide_str_free(&msg);
+}
+
 static void do_build(void)
 {
     if (g_build.state != BUILD_IDLE) {
@@ -3046,6 +3109,8 @@ static void do_build(void)
         }
         aide_str_free(&list);
     }
+    if (g_project.language == AIDE_LANG_BASIC)
+        ensure_ace_assigns();
 
     /* Build must always compile what's actually in the editor, not
      * whatever was last written to disk -- otherwise editing a file and
@@ -3590,6 +3655,7 @@ int mainwindow_run(void)
 
     splash_status("Suche SDKs ...", 50);
     aide_toolchain_init(&g_toolchain, prefs_toolchain_root());
+    aide_toolchain_set_ace_root(&g_toolchain, prefs_ace_root());
     aide_sdk_list_init(&g_sdkRegistry);
     /* SDKs live under their own "SDK:" assign, not under "vbcc:sdk/" --
      * aide_sdk_append_builtins() takes the SDK root directly (the dir
@@ -3725,7 +3791,7 @@ int mainwindow_run(void)
         MUIA_Application_Version,     amiga_ver,
         MUIA_Application_Copyright,   "AmigaIDE",
         MUIA_Application_Author,      "AmigaIDE",
-        MUIA_Application_Description, "vbcc/vasm/vlink IDE for AmigaOS",
+        MUIA_Application_Description, "vbcc/vasm/vlink and ACE BASIC IDE for AmigaOS",
         MUIA_Application_Base,        "AMIGAIDE",
 
         SubWindow, g_window = WindowObject,
@@ -4023,10 +4089,10 @@ int mainwindow_run(void)
             break;
         case ID_ABOUT:
             {
-                char about[160];
+                char about[256];
                 sprintf(about,
                         "AmigaIDE %s build %s (%s)\n"
-                        "vbcc/vasm/vlink IDE f\374r AmigaOS 3.x",
+                        "IDE f\374r vbcc/vasm/vlink und ACE BASIC\nauf AmigaOS 3.x",
                         AMIGAIDE_VERSION_STRING, AMIGAIDE_BUILD_NUMBER,
                         AMIGAIDE_BUILD_DATE);
                 MUI_Request(g_app, g_window, 0, "AmigaIDE", "_OK", about);
@@ -4113,6 +4179,7 @@ int mainwindow_run(void)
                      * mainwindow_run() startup. */
                     aide_toolchain_free(&g_toolchain);
                     aide_toolchain_init(&g_toolchain, prefs_toolchain_root());
+                    aide_toolchain_set_ace_root(&g_toolchain, prefs_ace_root());
                     aide_sdk_list_free(&g_sdkRegistry);
                     aide_sdk_append_builtins(prefs_sdk_root(), &g_sdkRegistry);
                     prefs_apply_sdk_roots(&g_sdkRegistry);

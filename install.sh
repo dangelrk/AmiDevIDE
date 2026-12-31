@@ -29,7 +29,7 @@ Richtet AmiDevIDE auf dem Host komplett ein (INSTALL.md §6.2 bis §6.8):
 Toolchain, Prüfung, Qt-IDE mit Tests und die MUI-IDE für den Amiga.
 Der Emulator (§7) gehört nicht dazu.
 
-  --qt PFAD   Qt-6-Installation, z. B. ~/Qt/6.11.1/macos. Ohne Angabe wird
+  --qt PFAD   Qt-6-Installation, z. B. ~/Qt/6.12.1/macos. Ohne Angabe wird
               gesucht und bei Bedarf nachgefragt.
   --yes       fehlende Pakete ohne Rückfrage per Homebrew installieren
   --help      diese Hilfe
@@ -313,7 +313,7 @@ select_qt() {
     if [ -n "$QT_PREFIX" ]; then
         prefix="$(qt_prefix_of "$QT_PREFIX")" \
             || die "Unter --qt $QT_PREFIX liegt kein Qt 6 (lib/cmake/Qt6/Qt6Config.cmake fehlt)." \
-                   "Gemeint ist das Verzeichnis mit bin/ und lib/, z. B. ~/Qt/6.11.1/macos."
+                   "Gemeint ist das Verzeichnis mit bin/ und lib/, z. B. ~/Qt/6.12.1/macos."
     else
         prefix="$(find_qt)" || prefix=""
     fi
@@ -321,13 +321,13 @@ select_qt() {
     if [ -z "$prefix" ]; then
         if ! interactive; then
             die "Qt 6 wurde nicht gefunden." \
-                "Pfad angeben:  ./install.sh --qt ~/Qt/6.11.1/macos" \
+                "Pfad angeben:  ./install.sh --qt ~/Qt/6.12.1/macos" \
                 "Qt installieren: https://www.qt.io/download-qt-installer-oss" \
                 "                 oder: brew install qt   (ungeprüft)"
         fi
         warn "Qt 6 wurde nicht automatisch gefunden."
         note "Gib das Qt-Verzeichnis an, das bin/ und lib/ enthält,"
-        note "z. B. ~/Qt/6.11.1/macos. Leere Eingabe bricht ab."
+        note "z. B. ~/Qt/6.12.1/macos. Leere Eingabe bricht ab."
     fi
     while [ -z "$prefix" ]; do
         local answer

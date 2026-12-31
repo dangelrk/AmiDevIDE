@@ -6,9 +6,11 @@
 // (verified ground truth: bin/{vc,vasmm68k_mot,vlink}, targets/m68k-amigaos).
 class ToolchainConfig {
 public:
-    explicit ToolchainConfig(const QString &root);
+    // aceRoot: ACE BASIC outside the toolchain, empty = inside it.
+    explicit ToolchainConfig(const QString &root, const QString &aceRoot = QString());
 
     QString root() const { return m_root; }
+    QString aceRoot() const { return m_aceRoot; }
     QString exeSuffix() const;
 
     QString vcPath() const;
@@ -21,4 +23,5 @@ public:
 
 private:
     QString m_root;
+    QString m_aceRoot;
 };

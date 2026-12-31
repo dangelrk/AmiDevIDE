@@ -34,6 +34,16 @@ public:
      * reporting "No such file or directory" for vc. */
     QStringList migrateStaleSettings();
 
+    /* ACE BASIC outside the toolchain: the directory with bin/ace and
+     * sdk/ACE, as ACE's "make install" lays it out. Optional -- "" means
+     * it lives in the toolchain root. Stored under "toolchain/aceRoot". */
+    QString aceRoot() const;
+    void setAceRoot(const QString &path);
+    /* sdk/ACE below aceRoot() or, by default, the toolchain root. */
+    QString aceSdkDir() const;
+    /* True if `dir` contains bin/ace and sdk/ACE. */
+    static bool looksLikeAce(const QString &dir);
+
     QString makeProgram() const;
     void setMakeProgram(const QString &path);
 

@@ -230,6 +230,8 @@ char *aide_makegen_generate_dialect(const AideToolchainConfig *toolchain, const 
     const int cpu68000 = (strcmp(project->compiler.cpu, "68000") == 0);
     /* Set with ACEFLAGS; an empty one changes how modules are compiled. */
     int aceFlagsEmpty = 0;
+    /* ACE in a place of the user's choosing, NULL for the default one */
+    const char *aceRoot = toolchain->aceRoot;
     /* A static library is concatenated; a shared .library is linked, but
      * without a startup object -- exec enters it through its romtag. */
     const int library = (project->output.kind == AIDE_OUTPUT_LIBRARY);
@@ -335,30 +337,48 @@ char *aide_makegen_generate_dialect(const AideToolchainConfig *toolchain, const 
         if (basic) {
             /* ACE as shipped, where its own installer and bin/bas put
              * it: ACE:bin, ACElib:, ACEinclude:. Only the host runs the
-             * patched build from compilers/acebasic/. */
-            aide_str_append(&s, "ACE  = ACE:bin/ace\n");
-            aide_str_append(&s, "YAP  = ACE:bin/yap\n");
+             * patched build from compilers/acebasic/. With a root of
+             * the user's own the same drawers below that. */
+            aide_str_append(&s, "ACE  = ");
+            aide_str_append(&s, aceRoot ? aceRoot : "ACE:");
+            aide_str_append_path(&s, "/bin/ace");
+            aide_str_append(&s, "\nYAP  = ");
+            aide_str_append(&s, aceRoot ? aceRoot : "ACE:");
+            aide_str_append_path(&s, "/bin/yap");
+            aide_str_append_char(&s, '\n');
         } else {
             aide_str_append(&s, "VC   = $(VBCC)bin/vc$(E)\n");
         }
         aide_str_append(&s, "VASM = $(VBCC)bin/vasmm68k_mot$(E)\n");
         aide_str_append(&s, "VLINK= $(VBCC)bin/vlink$(E)\n");
         if (basic) {
-            aide_str_append(&s, "ACE_LIB = ACElib:\n");
+            aide_str_append(&s, "ACE_LIB = ");
+            if (aceRoot) {
+                aide_str_append(&s, aceRoot);
+                aide_str_append_path(&s, "/lib");
+            } else {
+                aide_str_append(&s, "ACElib:");
+            }
+            aide_str_append_char(&s, '\n');
         } else {
             aide_str_append(&s, "VBCC_LIB = $(VBCC)targets/m68k-amigaos/lib\n");
         }
     } else {
         if (basic) {
-            aide_str_append(&s, "ACE  := $(VBCC)/bin/ace$(E)\n");
-            aide_str_append(&s, "YAP  := $(VBCC)/bin/yap$(E)\n");
+            aide_str_append(&s, "ACE  := ");
+            aide_str_append(&s, aceRoot ? aceRoot : "$(VBCC)");
+            aide_str_append(&s, "/bin/ace$(E)\nYAP  := ");
+            aide_str_append(&s, aceRoot ? aceRoot : "$(VBCC)");
+            aide_str_append(&s, "/bin/yap$(E)\n");
         } else {
             aide_str_append(&s, "VC   := $(VBCC)/bin/vc$(E)\n");
         }
         aide_str_append(&s, "VASM := $(VBCC)/bin/vasmm68k_mot$(E)\n");
         aide_str_append(&s, "VLINK:= $(VBCC)/bin/vlink$(E)\n");
         if (basic) {
-            aide_str_append(&s, "ACE_SDK := $(VBCC)/sdk/ACE\n");
+            aide_str_append(&s, "ACE_SDK := ");
+            aide_str_append(&s, aceRoot ? aceRoot : "$(VBCC)");
+            aide_str_append(&s, "/sdk/ACE\n");
             aide_str_append(&s, "ACE_LIB := $(ACE_SDK)/lib\n");
         } else {
             aide_str_append(&s, "VBCC_LIB := $(VBCC)/targets/m68k-amigaos/lib\n");
@@ -486,8 +506,9 @@ char *aide_makegen_generate_dialect(const AideToolchainConfig *toolchain, const 
          * on the link line by path -- the same set and order bin/bas
          * uses. The 68000 build has its own startup.lib/db.lib and needs
          * vc.lib on top for the software float routines. On the Amiga
-         * ACE_LIB is the ACElib: assign, which takes no '/' after it. */
-        const char *libdir = amiga ? "$(ACE_LIB)" : "$(ACE_LIB)/";
+         * ACE_LIB is the ACElib: assign by default, which takes no '/'
+         * after it. */
+        const char *libdir = (amiga && !aceRoot) ? "$(ACE_LIB)" : "$(ACE_LIB)/";
         AideStr l;
 
         aide_str_init(&l);

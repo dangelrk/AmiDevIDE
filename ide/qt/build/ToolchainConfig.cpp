@@ -6,8 +6,9 @@
 
 // Thin adapter over the portable core/ implementation (core/src/aide_toolchain.c).
 
-ToolchainConfig::ToolchainConfig(const QString &root)
+ToolchainConfig::ToolchainConfig(const QString &root, const QString &aceRoot)
     : m_root(root)
+    , m_aceRoot(aceRoot)
 {
 }
 

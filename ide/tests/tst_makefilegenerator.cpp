@@ -24,6 +24,7 @@ private slots:
     void minimalBasicWithNdk32();
     void minimalBasicWithNdk32AmigaDialect();
     void basicAmigaDialectTargetsAceAsShipped();
+    void basicWithAceInItsOwnRoot();
     void minimalCWithNdk32AmigaDialect();
     void asmProjectWithMinstartAndMui38AmigaDialect();
 
@@ -193,6 +194,40 @@ void TstMakefileGenerator::basicAmigaDialectTargetsAceAsShipped()
     QVERIFY(host.contains(QStringLiteral("ACEFLAGS := -0\n")));
     QVERIFY(host.contains(QStringLiteral("YAPFLAGS := -g ")));
     QVERIFY(!host.contains(QStringLiteral("OPTION 2-")));
+}
+
+// ACE BASIC does not have to live below the vbcc root (host) or behind the
+// ACE: assign (Amiga); vasm and vlink still come from vbcc.
+void TstMakefileGenerator::basicWithAceInItsOwnRoot()
+{
+    Project project = Project::createMinimalBasic(QStringLiteral("acebas"));
+    project.compiler.cpu = QStringLiteral("68020");
+    QVERIFY(project.save(m_dir.path() + QStringLiteral("/acebas.aproj")));
+
+    const QString root = QStringLiteral("/fake/toolchain");
+    const QString host = MakefileGenerator::generate(ToolchainConfig(root, QStringLiteral("/opt/ace/")), project);
+    QVERIFY(host.contains(QStringLiteral("ACE  := /opt/ace/bin/ace$(E)\n")));
+    QVERIFY(host.contains(QStringLiteral("YAP  := /opt/ace/bin/yap$(E)\n")));
+    QVERIFY(host.contains(QStringLiteral("ACE_SDK := /opt/ace/sdk/ACE\n")));
+    QVERIFY(host.contains(QStringLiteral("VLINK:= $(VBCC)/bin/vlink$(E)\n")));
+
+    const auto amiga = [&](const char *aceRoot) {
+        return MakefileGenerator::generateForDialect(ToolchainConfig(root, QString::fromLatin1(aceRoot)),
+                                                     project, AIDE_MAKE_DIALECT_AMIGADOS);
+    };
+    const QString drawer = amiga("Work:ACE");
+    QVERIFY(drawer.contains(QStringLiteral("ACE  = Work:ACE/bin/ace\n")));
+    QVERIFY(drawer.contains(QStringLiteral("YAP  = Work:ACE/bin/yap\n")));
+    QVERIFY(drawer.contains(QStringLiteral("ACE_LIB = Work:ACE/lib\n")));
+    QVERIFY(drawer.contains(QStringLiteral("STARTUP = $(ACE_LIB)/startup.lib\n")));
+    QCOMPARE(amiga("Work:ACE/"), drawer);
+
+    // no '/' after a ':' -- that would be the parent
+    QVERIFY(amiga("ACE3:").contains(QStringLiteral("ACE  = ACE3:bin/ace\n")));
+    QVERIFY(amiga("ACE3:").contains(QStringLiteral("ACE_LIB = ACE3:lib\n")));
+
+    // the default, spelled out, is the default
+    QCOMPARE(amiga("ace:"), amiga(""));
 }
 
 void TstMakefileGenerator::asmProjectWithMinstartAndMui38()

@@ -586,13 +586,15 @@ These settings apply to all projects.
 
   Make-Programm    (Make program) default "make"
   SDK-Root         (SDK root) default "SDK:"
-  Toolchain-Root   (toolchain root) default "vbcc:"
+  Toolchain-Root   (toolchain root) default "vbcc:" (vbcc, vasm and
+                   vlink only)
+  ACE-Root         (ACE root) default "ACE:" (empty = default)
   AmiVCS-Programm  (AmiVCS program) default "amivcs" (empty = default)
   AmiVCS-GUI       default "amivcs-gui" (empty = default)
 
 Make-Programm, SDK-Root and Toolchain-Root must not be empty. They
-are saved in ENVARC:AmigaIDE/ (make, sdkroot, vbccroot, amivcs,
-amivcs-gui), so the values also apply after a reboot.
+are saved in ENVARC:AmigaIDE/ (make, sdkroot, vbccroot, aceroot,
+amivcs, amivcs-gui), so the values also apply after a reboot.
 
 @{u}Page SDK-Pfade (SDK paths)@{uu}
 
@@ -609,8 +611,9 @@ without the leading levels: if Work:MUI is the contents of MUI's
 Developer folder, then Work:MUI/C/Include is used instead of
 Work:MUI/Developer/C/Include.
 
-An empty field means "default" (the bubble help on the field shows
-it). None of this is mandatory. Each SDK's folder is saved in
+Without a folder of its own the field shows the default under
+SDK-Root. Clear the field to get the default back after OK. None of
+this is mandatory. Each SDK's folder is saved in
 ENVARC:AmigaIDE/sdkroot-<id>, e.g. sdkroot-ndk-3.2. Whether
 everything is found is shown by Projekt > Installation prüfen...
 (Project > Check installation...).
@@ -900,6 +903,14 @@ Required assigns:
   Assign ACEbmaps: ACE:bmaps
   Assign ACEinclude: ACE:include
   Path ACE:bin ADD
+
+Instead of the assigns you can enter ACE's folder, e.g. Work:ACE, in
+@{" Settings " link Einstellungen} > ACE-Root. The Makefile then names
+ace, yap and the libraries by that path. Because ACE itself has some
+assigns built in, AmigaIDE points those of the four assigns that are
+missing to this folder when it builds a BASIC project (until the next
+reboot). Existing ones are not changed; if one leads elsewhere, the
+"Ausgabe" (Output) tab shows a warning.
 
 Differences from the Qt version on the PC:
 

@@ -372,8 +372,8 @@ static void fill(Object *g)
                  "vbcc_target_m68k-amigaos.lha (sun.hasenbraten.de/vbcc)");
     check_drawer(g, "SDK-Root", g_ctx.sdkRoot, 1,
                  "Assign SDK: setzen oder eigene Ordner unter Einstellungen > SDK-Pfade");
-    check_drawer(g, "ACE BASIC (ACE:)", "ACE:", 1,
-                 "nur f\374r BASIC-Projekte. Aminet: dev/basic/ace-basic.lha");
+    check_drawer(g, "ACE BASIC (ACE-Root)", g_ctx.aceRoot, 1,
+                 "nur f\374r BASIC-Projekte. Assign ACE: setzen oder Einstellungen > ACE-Root. Aminet: dev/basic/ace-basic.lha");
 
     add_heading(g, "Compiler und Werkzeuge");
     join(tc, "bin/vc", path, sizeof(path));
@@ -389,7 +389,8 @@ static void fill(Object *g)
                "vbcc_target_m68k-amigaos.lha (sun.hasenbraten.de/vbcc)");
     check_program(g, "make", g_ctx.makeProgram, 0,
                   "Aminet: dev/c/make_bin.lha oder dev/c/make-4.4.1.lha, make nach C:");
-    check_file(g, "ace", "ACE:bin/ace", NULL, 1, "nur f\374r BASIC-Projekte. Aminet: dev/basic/ace-basic.lha");
+    join(g_ctx.aceRoot, "bin/ace", path, sizeof(path));
+    check_file(g, "ace", path, NULL, 1, "nur f\374r BASIC-Projekte. Aminet: dev/basic/ace-basic.lha");
     check_program(g, "amivcs", g_ctx.amivcsProgram, 1, "Aminet: dev/misc/AmiVCS.lha");
     check_program(g, "amivcs-gui", g_ctx.amivcsGuiProgram, 1, "Aminet: dev/misc/AmiVCS.lha");
 

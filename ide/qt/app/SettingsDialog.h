@@ -20,6 +20,7 @@ public:
 
 private slots:
     void browseToolchainRoot();
+    void browseAceRoot();
     void browseMakeProgram();
     void browseAmivcs();
     void browseAmivcsGui();
@@ -36,6 +37,7 @@ private:
     void updateFontPreview();
 
     QLineEdit *m_toolchainRootEdit;
+    QLineEdit *m_aceRootEdit;
     QLineEdit *m_makeProgramEdit;
     QLineEdit *m_amivcsEdit = nullptr;
     QLineEdit *m_amivcsGuiEdit = nullptr;
