@@ -76,6 +76,13 @@ char *aide_makegen_generate_dialect(const AideToolchainConfig *toolchain, const 
                                      const char *project_root, const AideSdkList *sdk_registry,
                                      AideMakeDialect dialect);
 
+/* The part of the above for AIDE_LANG_EVO, which is all of it there. It
+ * reads the project's .e sources below `project_root`, in both dialects:
+ * OPT MODULE and MODULE '*...' decide what is built and in which order.
+ * Paths in the text are relative to the project root in both. */
+char *aide_makegen_evo_generate(const AideToolchainConfig *toolchain, const AideProject *project,
+                                const char *project_root, AideMakeDialect dialect);
+
 #ifdef __cplusplus
 }
 #endif

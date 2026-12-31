@@ -25,6 +25,7 @@
 #define ID_SETTINGS_LIB_REMOVE 3004
 #define ID_SETTINGS_LIB_UP     3005
 #define ID_SETTINGS_LIB_DOWN   3006
+#define ID_SETTINGS_LANGUAGE   3007
 
 static Object *g_app;
 static Object *g_window;
@@ -93,7 +94,7 @@ static int g_haveEditing;
 static const char *g_cpuLabels[]      = { "68000", "68010", "68020", "68030", "68040", "68060", NULL };
 static const char *g_fpuLabels[]      = { "none", "68881", "68882", "68040", "68060", NULL };
 static const char *g_optLabels[]      = { "0", "1", "2", "3", NULL };
-static const char *g_languageLabels[] = { "C", "ACE BASIC", "Assembler", NULL };
+static const char *g_languageLabels[] = { "C", "ACE BASIC", "Assembler", "Amiga E (E-VO)", NULL };
 static const char *g_outputKindLabels[] = { "Programm", "Link-Library", "Shared Library", NULL };
 static const char *g_typeLabels[]     = { "CLI", "Workbench", NULL };
 static const char *g_iconModeLabels[] = { "Generieren", "Datei", NULL };
@@ -271,7 +272,9 @@ static void apply_widgets(void)
     int i;
 
     g_editing.language = (AideProjectLanguage)get_cycle(g_languageCycle);
-    g_editing.output.kind = (AideOutputKind)get_cycle(g_outputKindCycle);
+    /* E-VO makes programs (and their modules), no libraries */
+    g_editing.output.kind = g_editing.language == AIDE_LANG_EVO
+                          ? AIDE_OUTPUT_EXECUTABLE : (AideOutputKind)get_cycle(g_outputKindCycle);
     s = get_str_dup(g_nameStr); free(g_editing.name); g_editing.name = s;
     s = get_str_dup(g_binaryStr); free(g_editing.output.binary); g_editing.output.binary = s;
     s = get_str_dup(g_targetDirStr); free(g_editing.output.targetDir); g_editing.output.targetDir = s;
@@ -312,6 +315,50 @@ static void apply_widgets(void)
         if (get_check(g_sdkChecks[i]))
             aide_strlist_push(&g_editing.sdks.selected, g_sdkRowIds[i]);
     }
+}
+
+/* Greys out what the chosen language and output have no use for -- the
+ * same rules as ProjectSettingsDialog::updateLanguageDependentState() in
+ * the Qt IDE. The values stay as they are and come back with the language. */
+static void update_language_state(void)
+{
+    const int language = get_cycle(g_languageCycle);
+    const int basic = (language == AIDE_LANG_BASIC);
+    /* E-VO is compiler, assembler and linker in one: only optimisation,
+     * debug, defines and extra flags reach it. CPU and stack are OPT in
+     * the source, modules come from EModules:, not from an SDK. */
+    const int evo = (language == AIDE_LANG_EVO);
+    const int kind = get_cycle(g_outputKindCycle);
+    const int library = !evo && kind == AIDE_OUTPUT_LIBRARY;
+    const int noStartup = basic || evo || library || kind == AIDE_OUTPUT_SHARED_LIBRARY;
+    const int noLinker = evo || library;
+
+    set(g_outputKindCycle, MUIA_Disabled, evo);
+    set(g_objDirStr, MUIA_Disabled, evo);
+    set(g_stackStr, MUIA_Disabled, basic || evo);
+
+    set(g_cpuCycle, MUIA_Disabled, evo);
+    set(g_fpuCycle, MUIA_Disabled, basic || evo);
+    set(g_smallDataCheck, MUIA_Disabled, basic || evo);
+    set(g_debugSymbolsCheck, MUIA_Disabled, basic);
+    set(g_includePathsEditor, MUIA_Disabled, evo);
+
+    set(g_kick1hunksCheck, MUIA_Disabled, evo);
+    set(g_asmNoSymCheck, MUIA_Disabled, evo);
+    set(g_extraAsmFlagsEditor, MUIA_Disabled, evo);
+
+    set(g_startupCycle, MUIA_Disabled, noStartup);
+    set(g_customStartupStr, MUIA_Disabled, noStartup);
+    set(g_librariesListview, MUIA_Disabled, noLinker);
+    set(g_libAddBtn, MUIA_Disabled, noLinker);
+    set(g_libRemoveBtn, MUIA_Disabled, noLinker);
+    set(g_libUpBtn, MUIA_Disabled, noLinker);
+    set(g_libDownBtn, MUIA_Disabled, noLinker);
+    set(g_extraLibDirsEditor, MUIA_Disabled, noLinker);
+    set(g_stripCheck, MUIA_Disabled, noLinker);
+    set(g_extraLdFlagsEditor, MUIA_Disabled, noLinker);
+
+    set(g_sdkGroup, MUIA_Disabled, evo);
 }
 
 /* ------------------------------------------------------------------ */
@@ -532,7 +579,7 @@ void settingswindow_init(Object *app, const AideSdkList *registry)
         End,
         Child, Label("Include-Pfade (eine pro Zeile):"), Child, g_includePathsEditor,
         Child, Label("Defines (eine pro Zeile):"),       Child, g_definesEditor,
-        Child, Label("Extra C-Flags (eine pro Zeile):"), Child, g_extraCFlagsEditor,
+        Child, Label("Extra Compiler-Flags (eine pro Zeile):"), Child, g_extraCFlagsEditor,
     End;
 
     g_kick1hunksCheck = CheckMark(FALSE);
@@ -624,6 +671,10 @@ void settingswindow_init(Object *app, const AideSdkList *registry)
             g_app, 2, MUIM_Application_ReturnID, ID_SETTINGS_OK);
     DoMethod(g_cancelBtn, MUIM_Notify, MUIA_Pressed, FALSE,
             g_app, 2, MUIM_Application_ReturnID, ID_SETTINGS_CANCEL);
+    DoMethod(g_languageCycle, MUIM_Notify, MUIA_Cycle_Active, MUIV_EveryTime,
+            g_app, 2, MUIM_Application_ReturnID, ID_SETTINGS_LANGUAGE);
+    DoMethod(g_outputKindCycle, MUIM_Notify, MUIA_Cycle_Active, MUIV_EveryTime,
+            g_app, 2, MUIM_Application_ReturnID, ID_SETTINGS_LANGUAGE);
     DoMethod(g_libAddBtn, MUIM_Notify, MUIA_Pressed, FALSE,
             g_app, 2, MUIM_Application_ReturnID, ID_SETTINGS_LIB_ADD);
     DoMethod(g_libRemoveBtn, MUIM_Notify, MUIA_Pressed, FALSE,
@@ -655,6 +706,7 @@ void settingswindow_show(const AideProject *project)
 
     rebuild_sdk_rows();
     populate_widgets();
+    update_language_state();
     set(g_window, MUIA_Window_Open, TRUE);
 }
 
@@ -694,6 +746,9 @@ int settingswindow_handle_id(long id)
     case ID_SETTINGS_CANCEL:
         set(g_window, MUIA_Window_Open, FALSE);
         return 1;
+    case ID_SETTINGS_LANGUAGE:
+        update_language_state();
+        return 3; /* handled, window still open */
     case ID_SETTINGS_LIB_ADD: {
         char name[64];
         if (ask_lib_name(name, sizeof(name)) && name[0]) {

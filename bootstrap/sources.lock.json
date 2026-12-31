@@ -13,6 +13,13 @@
     "url": "https://aminet.net/util/libs/AmiSSL-v6-SDK.lha",
     "version": "6.2"
   },
+  "evo": {
+    "filename": "evo.lha",
+    "resolved": "2026-12-31",
+    "sha256": "e46a929e2369c886316ffeb7b9a062d8cbe1041a62114cf194fbe21eaf056fdc",
+    "url": "https://aminet.net/dev/e/evo.lha",
+    "version": "3.10.0"
+  },
   "mcc_nlist": {
     "filename": "MCC_NList-0.128.lha",
     "resolved": "2026-09-27",

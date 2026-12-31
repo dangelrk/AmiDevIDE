@@ -192,7 +192,7 @@ static void file_version(const char *path, const char *fallback, char *out, size
 /* Where the shell finds `prog`: a name with ':' or '/' as it is, a bare
  * name through the Which command -- the same search the build's shell
  * does. 1 with the full name in `out`. */
-static int find_program(const char *prog, char *out, size_t outsz)
+int checkwindow_find_program(const char *prog, char *out, size_t outsz)
 {
     char cmd[CHECK_PATH_LEN + 64];
     struct TagItem tags[5];
@@ -264,10 +264,21 @@ static void check_file(Object *g, const char *name, const char *path, const char
     }
 }
 
+int checkwindow_find_evo(const char *root, char *out, size_t outsz)
+{
+    if (root && root[0]) {
+        char path[CHECK_PATH_LEN];
+        join(root, "Bin/EVO", path, sizeof(path));
+        return checkwindow_find_program(path, out, outsz);
+    }
+    return checkwindow_find_program("evo", out, outsz)
+        || checkwindow_find_program("EModules:/Bin/EVO", out, outsz);
+}
+
 static void check_program(Object *g, const char *name, const char *prog, int optional, const char *help)
 {
     char full[CHECK_PATH_LEN], ver[96];
-    if (find_program(prog, full, sizeof(full))) {
+    if (checkwindow_find_program(prog, full, sizeof(full))) {
         file_version(full, NULL, ver, sizeof(ver));
         add_row(g, name, state_ok(), ver, full);
     } else {
@@ -375,6 +386,9 @@ static void fill(Object *g)
     check_drawer(g, "ACE BASIC (ACE-Root)", g_ctx.aceRoot, 1,
                  "nur f\374r BASIC-Projekte. Assign ACE: setzen oder Einstellungen > ACE-Root. Aminet: dev/basic/ace-basic.lha");
 
+    check_drawer(g, "EModules: (E-VO)", "EModules:", 1,
+                 "nur f\374r E-VO-Projekte. Assign auf den Ordner Modules von E-VO; mit E-VO-Root setzt ihn der Build");
+
     add_heading(g, "Compiler und Werkzeuge");
     join(tc, "bin/vc", path, sizeof(path));
     check_file(g, "vc", path, "vc frontend for vbcc", 0, vbccHelp);
@@ -391,6 +405,27 @@ static void fill(Object *g)
                   "Aminet: dev/c/make_bin.lha oder dev/c/make-4.4.1.lha, make nach C:");
     join(g_ctx.aceRoot, "bin/ace", path, sizeof(path));
     check_file(g, "ace", path, NULL, 1, "nur f\374r BASIC-Projekte. Aminet: dev/basic/ace-basic.lha");
+    {
+        char evo[CHECK_PATH_LEN], ver[96];
+        if (checkwindow_find_evo(g_ctx.evoRoot, evo, sizeof(evo))) {
+            /* "E-VO E Compiler/Assembler/Linker/PP v3.8.1 (date)" is too
+             * wide for the column; the blanks may be non-breaking ones */
+            char *v;
+            file_version(evo, NULL, ver, sizeof(ver));
+            for (v = ver; *v; ++v)
+                if (v > ver && *v == 'v' && v[1] >= '0' && v[1] <= '9') {
+                    memmove(ver + 5, v + 1, strlen(v + 1) + 1);
+                    memcpy(ver, "E-VO ", 5);
+                    break;
+                }
+            add_row(g, "evo (E-VO)", state_ok(), ver, evo);
+        } else {
+            add_row(g, "evo (E-VO)", state_missing(1), "",
+                    g_ctx.evoRoot && g_ctx.evoRoot[0]
+                        ? "nicht im E-VO-Root. Aminet: dev/e/evo.lha"
+                        : "nur f\374r E-VO-Projekte: Einstellungen > E-VO-Root. Aminet: dev/e/evo.lha");
+        }
+    }
     check_program(g, "amivcs", g_ctx.amivcsProgram, 1, "Aminet: dev/misc/AmiVCS.lha");
     check_program(g, "amivcs-gui", g_ctx.amivcsGuiProgram, 1, "Aminet: dev/misc/AmiVCS.lha");
 

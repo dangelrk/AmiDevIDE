@@ -100,6 +100,8 @@ typedef ULONG IPTR;
 #include "aide/aide_makegen.h"
 #include "aide/aide_diag.h"
 #include "aide/aide_fs.h"
+#include "aide/aide_evodiag.h"
+#include "aide/aide_evoparser.h"
 #include "aide/aide_logtail.h"
 #include "aide/aide_str.h"
 #include "aide/aide_symbol.h"
@@ -129,6 +131,7 @@ typedef ULONG IPTR;
 #define ID_ADD_NEW_ASM_SOURCE  27
 #define ID_ADD_NEW_ASM_INCLUDE 28
 #define ID_ADD_NEW_BASIC_SOURCE 34
+#define ID_ADD_NEW_EVO_SOURCE 48
 #define ID_BUILD         6
 #define ID_RUN           7
 #define ID_ABOUT         8
@@ -501,6 +504,15 @@ static void ensure_parent_dir(const char *absPath)
     }
 }
 
+static size_t count_evo_sources(void)
+{
+    size_t i, n = 0;
+    for (i = 0; i < g_project.sources.count; ++i)
+        if (aide_evo_is_source(g_project.sources.items[i]))
+            ++n;
+    return n;
+}
+
 /* Starter content for a listed but missing source, written at first-save
  * time (see ensure_project_source_files_exist()): the "minimal-*"
  * templates of core/ (aide_templates.h), the same files the Qt IDE and
@@ -521,7 +533,19 @@ static void write_template_source_if_missing(const char *absPath)
         t = aide_template_find("minimal-asm");
     else if (dot && (aide_str_ieq(dot, ".b") || aide_str_ieq(dot, ".bas")))
         t = aide_template_find("minimal-basic");
-    else
+    else if (aide_evo_is_source(absPath)) {
+        /* one program per project; every further source is a module */
+        if (count_evo_sources() > 1) {
+            ensure_parent_dir(absPath);
+            f = fopen(absPath, "wb");
+            if (f) {
+                fputs("OPT MODULE\n\n", f);
+                fclose(f);
+            }
+            return;
+        }
+        t = aide_template_find("minimal-evo");
+    } else
         t = aide_template_find("minimal-c");
     if (!t || t->fileCount < 1)
         return;
@@ -723,7 +747,7 @@ static void refresh_tree(void)
     TreeFolderCacheEntry cSrcCache[TREE_FOLDER_CACHE_CAP], asmSrcCache[TREE_FOLDER_CACHE_CAP];
     TreeFolderCacheEntry hdrCache[TREE_FOLDER_CACHE_CAP], incCache[TREE_FOLDER_CACHE_CAP];
     size_t cSrcCount = 0, asmSrcCount = 0, hdrCount = 0, incCount = 0;
-    int basic, asmonly;
+    int basic, asmonly, evo;
 
     DoMethod(g_treeList, MUIM_NListtree_Clear, NULL, 0);
 
@@ -733,9 +757,24 @@ static void refresh_tree(void)
     ** BASIC, never both. Only the group in use is shown. */
     basic = (g_project.language == AIDE_LANG_BASIC);
     asmonly = (g_project.language == AIDE_LANG_ASM);
+    evo = (g_project.language == AIDE_LANG_EVO);
 
     g_treeGroupCSrc   = tree_group_node(asmonly ? "Quellen"
+                                                : evo ? "E-Quellen (E-VO)"
                                                 : (basic ? "BASIC-Quellen" : "C-Quellen"));
+    g_treeGroupAsmSrc = NULL;
+    g_treeGroupCHdr = NULL;
+    g_treeGroupAsmInc = NULL;
+    if (evo) {
+        /* E-VO compiles .e only and has no headers: one group, and what
+         * else the project lists is shown in it rather than nowhere */
+        for (i = 0; i < g_project.sources.count; ++i)
+            tree_add_file(g_treeGroupCSrc, cSrcCache, &cSrcCount, g_project.sources.items[i]);
+        for (i = 0; i < g_project.headers.count; ++i)
+            tree_add_file(g_treeGroupCSrc, cSrcCache, &cSrcCount, g_project.headers.items[i]);
+        update_title();
+        return;
+    }
     g_treeGroupAsmSrc = tree_group_node("ASM-Quellen");
     g_treeGroupCHdr   = tree_group_node(asmonly ? "Header"
                                                 : (basic ? "BASIC-Header" : "C-Header"));
@@ -1320,6 +1359,10 @@ static size_t missing_sdks(AideStr *out)
     AideStrList missing;
     size_t i, n;
 
+    /* E-VO takes nothing from the SDKs */
+    if (g_project.language == AIDE_LANG_EVO)
+        return 0;
+
     aide_strlist_init(&missing);
     aide_sdk_list_missing(&g_sdkRegistry, &g_project.sdks.selected, &missing);
     for (i = 0; i < missing.count; ++i) {
@@ -1455,6 +1498,7 @@ static void do_check_sdks(void)
     CheckContext ctx;
     ctx.toolchainRoot    = prefs_toolchain_root();
     ctx.aceRoot          = prefs_ace_root();
+    ctx.evoRoot          = prefs_evo_root();
     ctx.sdkRoot          = prefs_sdk_root();
     ctx.makeProgram      = prefs_make_program();
     ctx.amivcsProgram    = prefs_amivcs_program();
@@ -1907,14 +1951,15 @@ static int classify_by_extension(const char *relPath)
     return 1;
 }
 
-/* The 5 "Neue Datei" submenu entries -- see MenuData[] -- each map to one
+/* The 6 "Neue Datei" submenu entries -- see MenuData[] -- each map to one
  * of these instead of a MUI_Request question after a single menu item. */
 enum {
     NEWFILE_C_SOURCE,
     NEWFILE_C_HEADER,
     NEWFILE_ASM_SOURCE,
     NEWFILE_ASM_INCLUDE,
-    NEWFILE_BASIC_SOURCE
+    NEWFILE_BASIC_SOURCE,
+    NEWFILE_EVO_SOURCE
 };
 
 static const char *newfile_default_ext(int kind)
@@ -1924,6 +1969,7 @@ static const char *newfile_default_ext(int kind)
     case NEWFILE_ASM_SOURCE:  return ".s";
     case NEWFILE_ASM_INCLUDE: return ".i";
     case NEWFILE_BASIC_SOURCE: return ".b";
+    case NEWFILE_EVO_SOURCE:  return ".e";
     default:                  return ".c";
     }
 }
@@ -1944,6 +1990,7 @@ static int newfile_ext_matches_kind(int kind, const char *ext)
     case NEWFILE_ASM_INCLUDE: return aide_str_ieq(ext, ".i");
     /* ACE accepts .b and .bas alike (lex.c open_files) */
     case NEWFILE_BASIC_SOURCE: return aide_str_ieq(ext, ".b") || aide_str_ieq(ext, ".bas");
+    case NEWFILE_EVO_SOURCE:  return aide_str_ieq(ext, ".e");
     default:                  return 0;
     }
 }
@@ -2027,6 +2074,8 @@ static void do_add_new_file(int kind)
             set_status("Fehlgeschlagen");
             return;
         }
+        if (kind == NEWFILE_EVO_SOURCE && count_evo_sources() > 0)
+            fputs("OPT MODULE\n\n", f); /* one program, the rest are modules */
         fclose(f);
     }
 
@@ -2380,14 +2429,10 @@ static void collect_active_sdk_includes(AideStrList *includeDirs, AideStrList *a
     aide_strlist_free(&ids);
 }
 
-/* Parses one build-output line for a compiler/linker diagnostic and, if
- * found, inserts it into g_issuesList. Called once per complete line as
- * the build log grows (see build_tick()). */
-static void append_output_line(const char *line)
+/* Puts one diagnostic of the build into g_issuesList; takes ownership. */
+static void add_build_issue(AideIssue *found, void *userdata)
 {
-    AideIssue issue;
-    if (!aide_diag_parse_line(line, &issue))
-        return;
+    AideIssue issue = *found;
 
     {
         AideStr row;
@@ -2403,7 +2448,7 @@ static void append_output_line(const char *line)
         const char *firstSlash = strchr(issue.file, '/');
         const char *firstColon = strchr(issue.file, ':');
         int alreadyAbsolute = firstColon != NULL && (!firstSlash || firstColon < firstSlash);
-        if (!alreadyAbsolute) {
+        if (!alreadyAbsolute && issue.file[0]) {
             char *real = join_path(g_projectRoot, issue.file);
             free(issue.file);
             issue.file = real;
@@ -2419,6 +2464,27 @@ static void append_output_line(const char *line)
         aide_str_free(&row);
         push_issue(&issue); /* transfers ownership -- no aide_issue_release() here */
     }
+}
+
+/* Reads E-VO's messages, which take several lines and name no file; only
+ * used for E-VO projects, started anew by each build. */
+static AideEvoDiag g_evoDiag;
+
+static void reset_evo_diag(void)
+{
+    aide_evodiag_free(&g_evoDiag);
+    aide_evodiag_init(&g_evoDiag);
+}
+
+/* Looks for a compiler/linker diagnostic in one line of build output.
+ * Called once per complete line as the build log grows (see build_tick()). */
+static void append_output_line(const char *line)
+{
+    AideIssue issue;
+    if (g_project.language == AIDE_LANG_EVO)
+        aide_evodiag_feed(&g_evoDiag, line, add_build_issue, NULL);
+    else if (aide_diag_parse_line(line, &issue))
+        add_build_issue(&issue, NULL);
 }
 
 static void populate_memory_map(const char *binaryPath)
@@ -2863,7 +2929,14 @@ static void build_tick_line_cb(const char *line, void *userdata)
 {
     BuildTickCtx *ctx = (BuildTickCtx *)userdata;
 
-    aide_str_append(&ctx->uiBuf, line);
+    if (g_project.language == AIDE_LANG_EVO) {
+        /* made for a console: counters overwritten with CR, colours */
+        char *clean = aide_evodiag_clean_line(line);
+        aide_str_append(&ctx->uiBuf, clean);
+        free(clean);
+    } else {
+        aide_str_append(&ctx->uiBuf, line);
+    }
     aide_str_append_char(&ctx->uiBuf, '\n');
 
     if (strncmp(line, "--AIDE-BUILD-OK--", 17) == 0) {
@@ -2873,6 +2946,8 @@ static void build_tick_line_cb(const char *line, void *userdata)
     if (strncmp(line, "--AIDE-BUILD-DONE--", 19) == 0) {
         const char *rcPos = strstr(line, "RC=");
         ctx->sawDone = 1;
+        if (g_project.language == AIDE_LANG_EVO)
+            aide_evodiag_finish(&g_evoDiag, add_build_issue, NULL);
         if (rcPos && rcPos[3] >= '0' && rcPos[3] <= '9') {
             ctx->doneRcValid = 1;
             ctx->doneRc = atoi(rcPos + 3);
@@ -2963,66 +3038,141 @@ static void build_tick(void)
     build_timer_arm();
 }
 
+/* Sets the assign `name` (without ':') to `path` if there is none, until
+ * the next reboot. An existing one belongs to the user and is never
+ * changed; if it leads elsewhere, that goes to `msg`, as does a missing
+ * drawer. `pref` is the setting `path` comes from. */
+static void ensure_assign(const char *name, const char *path, const char *pref, AideStr *msg)
+{
+    struct Process *me = (struct Process *)FindTask(NULL);
+    APTR oldWindow = me->pr_WindowPtr;
+    char assign[32];
+    BPTR want, have;
+
+    sprintf(assign, "%.30s:", name);
+    me->pr_WindowPtr = (APTR)-1; /* no "please insert volume" */
+    want = Lock((CONST_STRPTR)path, ACCESS_READ);
+    have = Lock((CONST_STRPTR)assign, ACCESS_READ);
+    if (!want) {
+        aide_str_append(msg, "Warnung: ");
+        aide_str_append(msg, path);
+        aide_str_append(msg, " fehlt (Einstellungen > ");
+        aide_str_append(msg, pref);
+        aide_str_append(msg, ")\n");
+    } else if (!have) {
+        /* on success the lock belongs to the assign */
+        if (AssignLock((CONST_STRPTR)name, want)) {
+            want = 0;
+        } else {
+            aide_str_append(msg, "Warnung: Assign ");
+            aide_str_append(msg, assign);
+            aide_str_append(msg, " konnte nicht gesetzt werden\n");
+        }
+    } else if (SameLock(want, have) != LOCK_SAME) {
+        aide_str_append(msg, "Warnung: Assign ");
+        aide_str_append(msg, assign);
+        aide_str_append(msg, " zeigt nicht auf ");
+        aide_str_append(msg, path);
+        aide_str_append_char(msg, '\n');
+    }
+    if (want) UnLock(want);
+    if (have) UnLock(have);
+    me->pr_WindowPtr = oldWindow;
+}
+
+static void show_build_note(AideStr *msg)
+{
+    if (msg->len > 0)
+        DoMethod(g_outputEditor, MUIM_TextEditor_InsertText, (ULONG)msg->data, MUIV_TextEditor_InsertText_Bottom);
+    aide_str_free(msg);
+}
+
 /* The Makefile names ace, yap and ACE's libraries by path, but ACE as
  * shipped has its assigns compiled in: ACEbmaps: (LIBRARY), ACEinclude:
  * (yap's <...>) and ACE: (icons, submods). With an ACE root of the
- * user's own, whichever of them is missing is set from it, until the
- * next reboot. An existing one belongs to the user and is never changed;
- * if it leads to another ACE, the build's output says so. */
+ * user's own, whichever of them is missing is set from it. */
 static void ensure_ace_assigns(void)
 {
     static const char *const names[]   = { "ACE", "ACElib", "ACEbmaps", "ACEinclude" };
     static const char *const drawers[] = { "", "/lib", "/bmaps", "/include" };
-    struct Process *me = (struct Process *)FindTask(NULL);
-    APTR oldWindow = me->pr_WindowPtr;
     AideStr msg;
     int i;
 
     if (!g_toolchain.aceRoot)
         return;
     aide_str_init(&msg);
-    me->pr_WindowPtr = (APTR)-1; /* no "please insert volume" */
     for (i = 0; i < 4; ++i) {
         AideStr path;
-        char assign[16];
-        BPTR want, have;
-
         aide_str_init(&path);
         aide_str_append(&path, g_toolchain.aceRoot);
         if (drawers[i][0])
             aide_str_append_path(&path, drawers[i]);
-        sprintf(assign, "%s:", names[i]);
-
-        want = Lock((CONST_STRPTR)path.data, ACCESS_READ);
-        have = Lock((CONST_STRPTR)assign, ACCESS_READ);
-        if (!want) {
-            aide_str_append(&msg, "Warnung: ");
-            aide_str_append(&msg, path.data);
-            aide_str_append(&msg, " fehlt (Einstellungen > ACE-Root)\n");
-        } else if (!have) {
-            /* on success the lock belongs to the assign */
-            if (AssignLock((CONST_STRPTR)names[i], want)) {
-                want = 0;
-            } else {
-                aide_str_append(&msg, "Warnung: Assign ");
-                aide_str_append(&msg, assign);
-                aide_str_append(&msg, " konnte nicht gesetzt werden\n");
-            }
-        } else if (SameLock(want, have) != LOCK_SAME) {
-            aide_str_append(&msg, "Warnung: Assign ");
-            aide_str_append(&msg, assign);
-            aide_str_append(&msg, " zeigt nicht auf ");
-            aide_str_append(&msg, path.data);
-            aide_str_append_char(&msg, '\n');
-        }
-        if (want) UnLock(want);
-        if (have) UnLock(have);
+        ensure_assign(names[i], path.data, "ACE-Root", &msg);
         aide_str_free(&path);
     }
-    me->pr_WindowPtr = oldWindow;
-    if (msg.len > 0)
-        DoMethod(g_outputEditor, MUIM_TextEditor_InsertText, (ULONG)msg.data, MUIV_TextEditor_InsertText_Bottom);
-    aide_str_free(&msg);
+    show_build_note(&msg);
+}
+
+/* E-VO finds MODULE 'intuition/intuition' in EModules:. With an E-VO root
+ * of the user's own it is set from that; without one it has to exist. */
+static void ensure_evo_assign(void)
+{
+    AideStr msg;
+
+    aide_str_init(&msg);
+    if (g_toolchain.evoRoot) {
+        AideStr path;
+        aide_str_init(&path);
+        aide_str_append(&path, g_toolchain.evoRoot);
+        aide_str_append_path(&path, "/Modules");
+        ensure_assign("EModules", path.data, "E-VO-Root", &msg);
+        aide_str_free(&path);
+    } else {
+        struct Process *me = (struct Process *)FindTask(NULL);
+        APTR oldWindow = me->pr_WindowPtr;
+        BPTR have;
+        me->pr_WindowPtr = (APTR)-1;
+        have = Lock((CONST_STRPTR)"EModules:", ACCESS_READ);
+        me->pr_WindowPtr = oldWindow;
+        if (have)
+            UnLock(have);
+        else
+            aide_str_append(&msg, "Warnung: Assign EModules: fehlt. Setzen oder Einstellungen > E-VO-Root angeben\n");
+    }
+    show_build_note(&msg);
+}
+
+/* Only the build needs E-VO, not cleaning up. Asked anew each time: the
+ * answer changes with the setting, and looking takes no time. */
+static int evo_is_available(void)
+{
+    const char *root = prefs_evo_root();
+    char full[AIDE_MAX_PATH], onPath[AIDE_MAX_PATH];
+
+    if (!checkwindow_find_evo(root, full, sizeof(full))) {
+        MUI_Request(g_app, g_window, 0, "AmigaIDE", "_OK",
+                    "E-VO wurde nicht gefunden%s%s.\n\n"
+                    "Amiga-E-Projekte brauchen den Compiler E-VO.\n"
+                    "Aminet: dev/e/evo.lha\n\n"
+                    "Seinen Ordner unter Projekt > Einstellungen >\n"
+                    "E-VO-Root eintragen, z.B. Work:EVO.",
+                    root[0] ? " in " : "", root);
+        return 0;
+    }
+    /* Found beside EModules: only: the build's shell needs the path then. */
+    if (!root[0]) {
+        size_t len = strlen(full);
+        if (checkwindow_find_program("evo", onPath, sizeof(onPath)) || len <= 7) {
+            aide_toolchain_set_evo_root(&g_toolchain, "");
+        } else {
+            len -= 7; /* "Bin/EVO" */
+            if (full[len - 1] == '/')
+                --len;
+            full[len] = '\0';
+            aide_toolchain_set_evo_root(&g_toolchain, full);
+        }
+    }
+    return 1;
 }
 
 static void do_build(void)
@@ -3051,6 +3201,9 @@ static void do_build(void)
                     prefs_make_program());
         return;
     }
+
+    if (g_project.language == AIDE_LANG_EVO && !evo_is_available())
+        return;
 
     /* A space in the project ROOT is no longer a problem (NP_CurrentDir,
      * see launch_build_script()), but a space in an individual source
@@ -3111,6 +3264,8 @@ static void do_build(void)
     }
     if (g_project.language == AIDE_LANG_BASIC)
         ensure_ace_assigns();
+    if (g_project.language == AIDE_LANG_EVO)
+        ensure_evo_assign();
 
     /* Build must always compile what's actually in the editor, not
      * whatever was last written to disk -- otherwise editing a file and
@@ -3123,12 +3278,13 @@ static void do_build(void)
         char objDir[AIDE_MAX_PATH], binDir[AIDE_MAX_PATH];
         join_path_into(objDir, sizeof(objDir), g_projectRoot, g_project.output.objDir);
         join_path_into(binDir, sizeof(binDir), g_projectRoot, g_project.output.targetDir);
-        aide_fs_mkpath(objDir);
+        if (g_project.language != AIDE_LANG_EVO) /* has no object files */
+            aide_fs_mkpath(objDir);
         aide_fs_mkpath(binDir);
         join_path_into(g_build.targetPath, sizeof(g_build.targetPath), binDir, g_project.output.binary);
     }
 
-    if (!write_vc_cfg()) {
+    if (g_project.language != AIDE_LANG_EVO && !write_vc_cfg()) {
         MUI_Request(g_app, g_window, 0, "AmigaIDE", "_OK", "Konnte vc.cfg nicht anlegen.");
         set_status("Build fehlgeschlagen");
         return;
@@ -3162,6 +3318,7 @@ static void do_build(void)
     g_build.offset = 0;
     g_build.sawOk = 0;
     aide_logtail_init(&g_build.tail);
+    reset_evo_diag();
 
     if (!launch_build_script()) {
         MUI_Request(g_app, g_window, 0, "AmigaIDE", "_OK", "Build konnte nicht gestartet werden.");
@@ -3236,6 +3393,7 @@ static void do_clean(void)
     g_build.offset = 0;
     g_build.sawOk = 0;
     aide_logtail_init(&g_build.tail);
+    reset_evo_diag();
 
     if (!launch_build_script()) {
         MUI_Request(g_app, g_window, 0, "AmigaIDE", "_OK", "Aufr\344umen konnte nicht gestartet werden.");
@@ -3412,6 +3570,12 @@ static void do_format_current_file(void)
         set_status("Keine Datei offen");
         return;
     }
+    if (aide_evo_is_source(g_currentFile)) {
+        /* goes by { }, which are no blocks in E: it would only take the
+         * indentation away */
+        set_status("Formatieren gibt es f\374r E-Quellen nicht");
+        return;
+    }
 
     text = (STRPTR)DoMethod(g_editor, MUIM_TextEditor_ExportText);
     if (!text) {
@@ -3446,6 +3610,7 @@ static struct NewMenu MenuData[] = {
     { NM_SUB,   "ASM-Quelle...",    0, 0, 0, (APTR)ID_ADD_NEW_ASM_SOURCE },
     { NM_SUB,   "ASM-Include...",   0, 0, 0, (APTR)ID_ADD_NEW_ASM_INCLUDE },
     { NM_SUB,   "BASIC-Quelle...",  0, 0, 0, (APTR)ID_ADD_NEW_BASIC_SOURCE },
+    { NM_SUB,   "E-Quelle (E-VO)...", 0, 0, 0, (APTR)ID_ADD_NEW_EVO_SOURCE },
     { NM_ITEM,  "Bestehende Datei hinzuf\374gen...", "E", 0, 0, (APTR)ID_ADD_EXISTING_FILE },
     { NM_ITEM,  "Datei aus Projekt entfernen...", 0, 0, 0, (APTR)ID_REMOVE_FILE },
     { NM_ITEM,  "Projekteinstellungen...", "I", 0, 0, (APTR)ID_PROJECT_SETTINGS },
@@ -3656,6 +3821,7 @@ int mainwindow_run(void)
     splash_status("Suche SDKs ...", 50);
     aide_toolchain_init(&g_toolchain, prefs_toolchain_root());
     aide_toolchain_set_ace_root(&g_toolchain, prefs_ace_root());
+    aide_toolchain_set_evo_root(&g_toolchain, prefs_evo_root());
     aide_sdk_list_init(&g_sdkRegistry);
     /* SDKs live under their own "SDK:" assign, not under "vbcc:sdk/" --
      * aide_sdk_append_builtins() takes the SDK root directly (the dir
@@ -3791,7 +3957,7 @@ int mainwindow_run(void)
         MUIA_Application_Version,     amiga_ver,
         MUIA_Application_Copyright,   "AmigaIDE",
         MUIA_Application_Author,      "AmigaIDE",
-        MUIA_Application_Description, "vbcc/vasm/vlink and ACE BASIC IDE for AmigaOS",
+        MUIA_Application_Description, "vbcc/vasm/vlink, ACE BASIC and Amiga E (E-VO) IDE for AmigaOS",
         MUIA_Application_Base,        "AMIGAIDE",
 
         SubWindow, g_window = WindowObject,
@@ -4017,6 +4183,9 @@ int mainwindow_run(void)
         case ID_ADD_NEW_ASM_INCLUDE:
             do_add_new_file(NEWFILE_ASM_INCLUDE);
             break;
+        case ID_ADD_NEW_EVO_SOURCE:
+            do_add_new_file(NEWFILE_EVO_SOURCE);
+            break;
         case ID_ADD_NEW_BASIC_SOURCE:
             do_add_new_file(NEWFILE_BASIC_SOURCE);
             break;
@@ -4092,7 +4261,7 @@ int mainwindow_run(void)
                 char about[256];
                 sprintf(about,
                         "AmigaIDE %s build %s (%s)\n"
-                        "IDE f\374r vbcc/vasm/vlink und ACE BASIC\nauf AmigaOS 3.x",
+                        "IDE f\374r vbcc/vasm/vlink, ACE BASIC und\nAmiga E (E-VO) auf AmigaOS 3.x",
                         AMIGAIDE_VERSION_STRING, AMIGAIDE_BUILD_NUMBER,
                         AMIGAIDE_BUILD_DATE);
                 MUI_Request(g_app, g_window, 0, "AmigaIDE", "_OK", about);
@@ -4180,6 +4349,7 @@ int mainwindow_run(void)
                     aide_toolchain_free(&g_toolchain);
                     aide_toolchain_init(&g_toolchain, prefs_toolchain_root());
                     aide_toolchain_set_ace_root(&g_toolchain, prefs_ace_root());
+                    aide_toolchain_set_evo_root(&g_toolchain, prefs_evo_root());
                     aide_sdk_list_free(&g_sdkRegistry);
                     aide_sdk_append_builtins(prefs_sdk_root(), &g_sdkRegistry);
                     prefs_apply_sdk_roots(&g_sdkRegistry);
@@ -4243,6 +4413,7 @@ int mainwindow_run(void)
      * build could be left resolving into nothing after we exit. */
     if (g_build.state != BUILD_IDLE)
         aide_logtail_free(&g_build.tail);
+    aide_evodiag_free(&g_evoDiag);
     build_timer_close();
     vcspanel_cleanup();
 

@@ -2,6 +2,7 @@
 
 #include "aide/aide_asmparser.h"
 #include "aide/aide_cparser.h"
+#include "aide/aide_evoparser.h"
 #include "aide/aide_fs.h"
 
 #include <stdlib.h>
@@ -35,7 +36,13 @@ static void parse_one_file(const char *absPath, AideSymbolList *out)
     if (!aide_fs_read_file(absPath, &data, &size))
         return;
 
-    if (is_asm_path(absPath)) {
+    if (aide_evo_is_source(absPath)) {
+        AideEvoParseResult r;
+        aide_evoparser_result_init(&r);
+        aide_evoparser_parse(data, absPath, &r);
+        append_symbols(out, &r.symbols);
+        aide_evoparser_result_free(&r);
+    } else if (is_asm_path(absPath)) {
         AideAsmParseResult r;
         aide_asmparser_result_init(&r);
         aide_asmparser_parse(data, absPath, &r);

@@ -183,6 +183,19 @@ void ProjectTreeDock::setProject(const Project *project)
     const bool basic = project->language == ProjectLanguage::Basic;
     const bool asmOnly = project->language == ProjectLanguage::Asm;
 
+    // E-VO compiles .e only and knows no headers: one group. Whatever else
+    // the project lists is shown there too rather than nowhere.
+    if (project->language == ProjectLanguage::Evo) {
+        auto *group = groupItem(tr("Amiga E Sources (E-VO)"));
+        QHash<QString, QTreeWidgetItem *> folders;
+        for (const SourceFile &src : project->sources)
+            addLeaf(group, folders, src.path, project->absolutePath(src.path));
+        for (const QString &header : project->headers)
+            addLeaf(group, folders, header, project->absolutePath(header));
+        m_tree->expandAll();
+        return;
+    }
+
     // A pure assembler project has no second source group to show, and its
     // headers are .i includes, which already have their own group.
     auto *mainSourcesGroup = asmOnly ? nullptr

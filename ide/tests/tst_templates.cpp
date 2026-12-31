@@ -1,3 +1,4 @@
+#include "app/AppSettings.h"
 // Project templates (core/aide_templates.h, ide/templates/): the list,
 // what a template sets on a project, writing its files (never over an
 // existing one), the generated table being current -- and, when the
@@ -53,7 +54,7 @@ void TstTemplates::list()
         QVERIFY2(sources > 0, t.id);
         QVERIFY(aide_template_find(t.id) == &t);
     }
-    for (const char *id : {"minimal-c", "minimal-asm", "minimal-basic", "cli-tool", "mui-app",
+    for (const char *id : {"minimal-c", "minimal-asm", "minimal-basic", "minimal-evo", "cli-tool", "mui-app",
                            "commodity", "ace-window", "shared-library"})
         QVERIFY2(ids.contains(QString::fromLatin1(id)), id);
     QVERIFY(aide_template_find("no-such-template") == nullptr);
@@ -177,6 +178,12 @@ void TstTemplates::everyTemplateBuilds()
         const AideTemplate *t = &all[i];
         if (t->language == AIDE_LANG_BASIC && !QDir(root + QStringLiteral("/sdk/ACE")).exists())
             continue;
+        if (t->language == AIDE_LANG_EVO) {
+            const QString vamos = AppSettings::instance().vamosProgram();
+            if (!AppSettings::looksLikeEvo(root + QStringLiteral("/sdk/EVO")) || vamos.isEmpty())
+                continue;
+            toolchain.setEvo(QString(), vamos);
+        }
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         Project p;

@@ -26,6 +26,12 @@ amigaide_add_test(tst_csymbolparser tst_csymbolparser.cpp)
 amigaide_add_test(tst_asmsymbolparser tst_asmsymbolparser.cpp)
 amigaide_add_test(tst_basicsymbolparser tst_basicsymbolparser.cpp)
 
+amigaide_add_test(tst_evo tst_evo.cpp)
+target_compile_definitions(tst_evo PRIVATE
+    GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
+    TOOLCHAIN_ROOT="${AMIGAIDE_TOOLCHAIN_ROOT}")
+set_tests_properties(tst_evo PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 amigaide_add_test(tst_autodocindex tst_autodocindex.cpp)
 target_compile_definitions(tst_autodocindex PRIVATE TOOLCHAIN_ROOT="${AMIGAIDE_TOOLCHAIN_ROOT}")
 

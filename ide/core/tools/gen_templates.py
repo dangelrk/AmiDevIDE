@@ -23,7 +23,8 @@ IDE = os.path.normpath(os.path.join(HERE, '..', '..'))
 TEMPLATES = os.path.join(IDE, 'templates')
 OUT = os.path.join(IDE, 'core', 'src', 'aide_templates_data.c')
 
-LANG = {'c': 'AIDE_LANG_C', 'asm': 'AIDE_LANG_ASM', 'basic': 'AIDE_LANG_BASIC'}
+LANG = {'c': 'AIDE_LANG_C', 'asm': 'AIDE_LANG_ASM', 'basic': 'AIDE_LANG_BASIC',
+        'evo': 'AIDE_LANG_EVO'}
 OUTPUT = {'executable': 'AIDE_OUTPUT_EXECUTABLE', 'library': 'AIDE_OUTPUT_LIBRARY',
           'sharedlibrary': 'AIDE_OUTPUT_SHARED_LIBRARY'}
 PROGRAM = {'cli': 'AIDE_PROGRAM_CLI', 'wb': 'AIDE_PROGRAM_WB'}

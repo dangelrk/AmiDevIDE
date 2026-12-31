@@ -6,6 +6,7 @@
     acd_fetch.py --check-updates report newer versions, change nothing
     acd_fetch.py --update        re-resolve and refresh sources.lock.json
     acd_fetch.py --write-docs    regenerate docs/SOURCES.html and stop
+    acd_fetch.py --only ID       fetch just this source, even an optional one
 
 Anything already sitting in var/downloads/ is used as-is, no matter how it got
 there, so the manual route from docs/SOURCES.html works without extra flags.
@@ -353,6 +354,8 @@ def main() -> int:
                     help="report newer versions and exit without changing anything")
     ap.add_argument("--update", action="store_true",
                     help="re-resolve every source even if it is already downloaded")
+    ap.add_argument("--only", metavar="ID", action="append", default=[],
+                    help="fetch only this source; the way to get an optional one")
     ap.add_argument("--write-docs", action="store_true",
                     help="regenerate docs/SOURCES.html and exit")
     args = ap.parse_args()
@@ -364,6 +367,10 @@ def main() -> int:
         out = write_sources_html(sources, lock)
         ok(f"wrote {rel(out)}")
         return 0
+
+    unknown = set(args.only) - {src["id"] for src in sources}
+    if unknown:
+        fail(f"no such source: {', '.join(sorted(unknown))}")
 
     ensure_dirs(DOWNLOADS)
 
@@ -396,9 +403,14 @@ def main() -> int:
 
     for src in sources:
         sid = src["id"]
+        if args.only and sid not in args.only:
+            continue
         entry = dict(lock.get(sid, {}))
 
         have_local = local_candidate(src)
+        if src.get("optional") and not have_local and not args.only:
+            info(f"{sid:20s} optional, skipped (--only {sid} fetches it)")
+            continue
         # A manual source sits behind a login or a form: never fetched, and
         # missing it is only a warning since nothing in the core build needs it.
         if src["resolver"] == "manual":

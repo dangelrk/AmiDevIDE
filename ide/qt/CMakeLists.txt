@@ -63,10 +63,14 @@ set(AMIGAIDE_CORE_SOURCES
     help/AceQuickRef.cpp
     editor/BasicHighlighter.h
     editor/BasicHighlighter.cpp
+    editor/EvoHighlighter.h
+    editor/EvoHighlighter.cpp
     index/AsmSymbolParser.h
     index/AsmSymbolParser.cpp
     index/BasicSymbolParser.h
     index/BasicSymbolParser.cpp
+    index/EvoSymbolParser.h
+    index/EvoSymbolParser.cpp
     index/SfdIndex.h
     index/SfdIndex.cpp
     index/SymbolIndexer.h
@@ -82,6 +86,8 @@ set(AMIGAIDE_CORE_SOURCES
     build/MakefileGenerator.cpp
     build/DiagnosticsParser.h
     build/DiagnosticsParser.cpp
+    build/EvoDiagnostics.h
+    build/EvoDiagnostics.cpp
     build/BuildManager.h
     build/BuildManager.cpp
     build/IconWriter.h

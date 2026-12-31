@@ -35,7 +35,31 @@ void BuildManager::startMake(const Project &project, const QString &target)
     if (isRunning())
         return;
 
-    ToolchainConfig toolchain(AppSettings::instance().toolchainRoot(), AppSettings::instance().aceRoot());
+    const AppSettings &settings = AppSettings::instance();
+    ToolchainConfig toolchain(settings.toolchainRoot(), settings.aceRoot());
+
+    if (project.language == ProjectLanguage::Evo) {
+        toolchain.setEvo(settings.evoRoot(), settings.vamosProgram());
+        // Both are optional parts of the toolchain, so say what is missing
+        // instead of leaving it to a shell message from make.
+        QStringList missing;
+        if (!AppSettings::looksLikeEvo(settings.evoDir()))
+            missing << tr("E-VO, the Amiga E compiler, is not in %1. Install it with \"cmake --build build "
+                          "--target acd-evo\" or set its directory under Options > Global Settings > E-VO root.")
+                           .arg(settings.evoDir());
+        if (settings.vamosProgram().isEmpty())
+            missing << tr("vamos, which runs E-VO on this computer, was not found. Install it with "
+                          "\"pipx install 'amitools[vamos]'\" or set it under Options > Global Settings > vamos program.");
+        if (!missing.isEmpty() && m_isBuildTarget) {
+            emit started();
+            for (const QString &text : missing) {
+                emit outputLine(text);
+                emit issueFound(Issue{IssueSeverity::Error, QString(), 0, text});
+            }
+            emit finished(false, false);
+            return;
+        }
+    }
 
     // vc.cfg is read by vc, which only a C project ever invokes.
     if (project.language == ProjectLanguage::C
@@ -51,6 +75,7 @@ void BuildManager::startMake(const Project &project, const QString &target)
     }
 
     m_pendingLine.clear();
+    m_evoDiagnostics.reset();
     m_process->setWorkingDirectory(project.projectRoot());
 
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
@@ -83,6 +108,7 @@ void BuildManager::build(const Project &project)
 
 void BuildManager::clean(const Project &project)
 {
+    m_project = project;
     m_isBuildTarget = false;
     startMake(project, QStringLiteral("clean"));
 }
@@ -117,20 +143,39 @@ void BuildManager::onReadyRead()
             line.chop(1);
         m_pendingLine.remove(0, newlineIndex + 1);
 
-        emit outputLine(line);
-        if (auto issue = DiagnosticsParser::parseLine(line))
-            emit issueFound(*issue);
+        handleLine(line);
     }
+}
+
+// The Makefile of an E-VO project names the sources relative to the project.
+void BuildManager::reportEvoIssues(const QList<Issue> &issues)
+{
+    for (Issue issue : issues) {
+        if (!issue.file.isEmpty())
+            issue.file = m_project.absolutePath(issue.file);
+        emit issueFound(issue);
+    }
+}
+
+void BuildManager::handleLine(const QString &line)
+{
+    if (m_project.language == ProjectLanguage::Evo) {
+        emit outputLine(EvoDiagnostics::cleanLine(line));
+        reportEvoIssues(m_evoDiagnostics.feed(line));
+        return;
+    }
+    emit outputLine(line);
+    if (auto issue = DiagnosticsParser::parseLine(line))
+        emit issueFound(*issue);
 }
 
 void BuildManager::onProcessFinished(int exitCode, QProcess::ExitStatus status)
 {
     if (!m_pendingLine.isEmpty()) {
-        emit outputLine(m_pendingLine);
-        if (auto issue = DiagnosticsParser::parseLine(m_pendingLine))
-            emit issueFound(*issue);
+        handleLine(m_pendingLine);
         m_pendingLine.clear();
     }
+    reportEvoIssues(m_evoDiagnostics.finish());
 
     const bool stopped = m_stopRequested;
     m_stopRequested = false;

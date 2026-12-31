@@ -1,0 +1,26 @@
+{
+  "id": "minimal-evo",
+  "order": 4,
+  "name": {
+    "de": "Leeres Amiga-E-Programm (E-VO)",
+    "en": "Minimal Amiga E program (E-VO)"
+  },
+  "description": {
+    "de": "Ein Amiga-E-Programm f\u00fcr den Compiler E-VO, das \"Hello, Amiga!\" ausgibt.",
+    "en": "An Amiga E program for the E-VO compiler that prints \"Hello, Amiga!\"."
+  },
+  "language": "evo",
+  "output": "executable",
+  "program": "cli",
+  "startup": "std",
+  "sdks": [],
+  "libraries": [],
+  "files": [
+    {
+      "from": "main.e",
+      "to": "src/main.e",
+      "source": true,
+      "open": true
+    }
+  ]
+}

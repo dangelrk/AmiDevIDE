@@ -13,7 +13,7 @@ code is checked in: the bootstrap fetches it from the official sources.
 
 | | |
 |---|---|
-| **Compiler** | vbcc 0.9hP2 (C), ACE BASIC 3.0.1 + our patches (reports itself as 3.1.0) |
+| **Compiler** | vbcc 0.9hP2 (C), ACE BASIC 3.0.1 + our patches (reports itself as 3.1.0), optionally E-VO 3.10.0 (Amiga E) |
 | **Assembler / linker** | vasm 2.0f, vlink 0.18a |
 | **SDKs** | NDK 3.2, MUI 3.8, MCC, regex, reqtools, Roadshow, AmiSSL v6, SQLite3, PosixLib |
 | **IDE** | Qt 6 on the host, MUI natively on the Amiga — one shared C99 core |
@@ -81,6 +81,7 @@ supply yourself (see `emulator/images/README.md`).
 | `acd-ace-src` | unpack upstream ACE BASIC and apply `compilers/acebasic/patches/` |
 | `acd-ace` | build and install ACE BASIC |
 | `acd-sqlite` | build SQLite 3 for vbcc from the Aminet port (needs `tclsh`) |
+| `acd-evo` | optional, not part of `acd-toolchain`: fetch and unpack the Amiga E compiler E-VO |
 | `acd-config` | generate the vc configs, `setenv.*`, the FS-UAE machine |
 | `acd-seed` | copy the SDKs and ROMs that have no download from an existing tree |
 | `acd-doctor` | check the installation and compile a test program |

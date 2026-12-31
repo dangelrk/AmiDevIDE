@@ -11,6 +11,16 @@ public:
 
     QString root() const { return m_root; }
     QString aceRoot() const { return m_aceRoot; }
+
+    // E-VO's own directory, empty = sdk/EVO below root(), and the vamos
+    // that runs it here, empty = from the path. Only for E-VO projects.
+    void setEvo(const QString &evoRoot, const QString &vamosProgram)
+    {
+        m_evoRoot = evoRoot;
+        m_vamosProgram = vamosProgram;
+    }
+    QString evoRoot() const { return m_evoRoot; }
+    QString vamosProgram() const { return m_vamosProgram; }
     QString exeSuffix() const;
 
     QString vcPath() const;
@@ -24,4 +34,6 @@ public:
 private:
     QString m_root;
     QString m_aceRoot;
+    QString m_evoRoot;
+    QString m_vamosProgram;
 };

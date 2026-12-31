@@ -20,6 +20,9 @@ typedef enum AideProjectLanguage {
     AIDE_LANG_C = 0,
     AIDE_LANG_BASIC = 1,
     AIDE_LANG_ASM = 2,
+    /* Amiga E, compiled by E-VO and by no other E compiler. E-VO is
+     * compiler, assembler and linker in one: no vbcc, no vasm, no vlink. */
+    AIDE_LANG_EVO = 3,
 } AideProjectLanguage;
 
 /* What the link step produces. A library is not linked at all: its object
@@ -198,6 +201,7 @@ int aide_project_save(const AideProject *p, const char *path);
 void aide_project_create_minimal_c(AideProject *p, const char *name);
 void aide_project_create_minimal_asm(AideProject *p, const char *name);
 void aide_project_create_minimal_basic(AideProject *p, const char *name);
+void aide_project_create_minimal_evo(AideProject *p, const char *name);
 
 #ifdef __cplusplus
 }

@@ -22,6 +22,10 @@ const char *const *aide_keywords_static(size_t *outCount);
 const char *const *aide_keywords_basic_commands(size_t *outCount);
 const char *const *aide_keywords_basic_functions(size_t *outCount);
 
+/* Amiga E as E-VO knows it: keywords and built-in functions, both static. */
+const char *const *aide_keywords_evo_keywords(size_t *outCount);
+const char *const *aide_keywords_evo_functions(size_t *outCount);
+
 #ifdef __cplusplus
 }
 #endif

@@ -113,6 +113,16 @@ acd_script_target(acd-ace-src acd_ace.py
 acd_script_target(acd-config acd_gen_config.py
     COMMENT "Generating vc configs, setenv and the FS-UAE machine")
 
+# Optional: the Amiga E compiler E-VO for the IDE's E-VO projects. Not part
+# of acd-toolchain; acd-evo fetches its own archive.
+acd_script_target(acd-evo-fetch acd_fetch.py
+    ARGS ${ACD_FETCH_ARGS} --only evo
+    COMMENT "Fetching E-VO")
+
+acd_script_target(acd-evo acd_evo.py
+    COMMENT "Installing the Amiga E compiler E-VO")
+add_dependencies(acd-evo acd-evo-fetch)
+
 acd_script_target(acd-doctor acd_doctor.py
     COMMENT "Checking the toolchain")
 

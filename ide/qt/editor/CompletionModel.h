@@ -6,4 +6,6 @@
 // live SymbolDatabase names and SFD function names MainWindow supplies.
 namespace CompletionModel {
 QStringList staticKeywords();
+// Amiga E as E-VO knows it: keywords and built-in functions.
+QStringList evoKeywords();
 }

@@ -13,7 +13,8 @@ struct SourceFile {
 // program brings its own startup code and runtime (ACE's startup.lib/
 // db.lib) where a C program brings vbcc's (startup.o/vc.lib), and the two
 // cannot be linked into one binary.
-enum class ProjectLanguage { C, Basic, Asm };
+// Evo is Amiga E, compiled by E-VO and no other E compiler.
+enum class ProjectLanguage { C, Basic, Asm, Evo };
 
 // What the link step produces. A library is concatenated rather than
 // linked -- see AideOutputKind in core for why, and note this is a static
@@ -102,6 +103,7 @@ public:
     static Project createMinimalC(const QString &name);
     static Project createMinimalAsm(const QString &name);
     static Project createMinimalBasic(const QString &name);
+    static Project createMinimalEvo(const QString &name);
 
     QString name;
     ProjectLanguage language = ProjectLanguage::C;

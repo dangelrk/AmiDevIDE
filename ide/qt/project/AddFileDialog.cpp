@@ -20,6 +20,7 @@ QString defaultExtension(AddFileDialog::FileCategory category)
     case Category::CHeader:    return QStringLiteral(".h");
     case Category::AsmSource:  return QStringLiteral(".s");
     case Category::BasicSource: return QStringLiteral(".b");
+    case Category::EvoSource:  return QStringLiteral(".e");
     case Category::AsmInclude: return QStringLiteral(".i");
     default:                   return QStringLiteral(".c");
     }
@@ -37,6 +38,7 @@ bool extensionMatchesCategory(AddFileDialog::FileCategory category, const QStrin
     case Category::AsmSource:  return lower == QLatin1String(".s") || lower == QLatin1String(".asm");
     // ACE accepts .b and .bas alike (lex.c open_files)
     case Category::BasicSource: return lower == QLatin1String(".b") || lower == QLatin1String(".bas");
+    case Category::EvoSource:  return lower == QLatin1String(".e");
     case Category::AsmInclude: return lower == QLatin1String(".i");
     }
     return false;
@@ -49,6 +51,8 @@ QString categoryLabel(AddFileDialog::FileCategory category)
     case Category::CSource:    return QObject::tr("C Source");
     case Category::CHeader:    return QObject::tr("C Header");
     case Category::AsmSource:  return QObject::tr("Assembler Source");
+    case Category::BasicSource: return QObject::tr("BASIC Source");
+    case Category::EvoSource:  return QObject::tr("Amiga E Source (E-VO)");
     case Category::AsmInclude: return QObject::tr("Assembler Include");
     }
     return QString();

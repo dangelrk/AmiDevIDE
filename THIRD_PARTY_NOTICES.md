@@ -34,6 +34,7 @@ to them; see each archive for the exact terms. The URLs are listed in
 | NDK 3.2 | Hyperion Entertainment | <https://aminet.net/package/dev/misc/NDK3.2> | see the NDK's own license |
 | MUI 3.8 developer files | Stefan Stuntz | <https://aminet.net/package/dev/mui/mui38dev> | see the archive |
 | ACE BASIC | David Benn; maintained by Manfred Bergmann | <https://github.com/mdbergmann/ACEBasic> | GPL |
+| E-VO (optional) | Darren Coles; derived from Amiga E by Wouter van Oortmerssen | <https://github.com/dmcoles/EVO> | public domain; not to be sold for profit |
 
 ## Supplied by the user, never checked in
 

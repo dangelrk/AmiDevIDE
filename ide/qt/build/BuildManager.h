@@ -1,5 +1,6 @@
 #pragma once
 
+#include "EvoDiagnostics.h"
 #include "panes/Issue.h"
 #include "project/Project.h"
 
@@ -36,6 +37,8 @@ private slots:
 
 private:
     void startMake(const Project &project, const QString &target);
+    void handleLine(const QString &line);
+    void reportEvoIssues(const QList<Issue> &issues);
     // Writes/patches the Workbench .info icon next to the just-built
     // binary -- a build artifact, generated as part of the build, not
     // deferred to Run/copy-to-shared (that used to write it into the
@@ -45,6 +48,7 @@ private:
 
     QProcess *m_process;
     QString m_pendingLine;
+    EvoDiagnostics m_evoDiagnostics;
     Project m_project;
     bool m_isBuildTarget = false; // true for build() ("all"), false for clean()
     bool m_stopRequested = false; // set by stop(), consumed by onProcessFinished()

@@ -115,6 +115,18 @@ Project Project::createMinimalBasic(const QString &name)
     return p;
 }
 
+Project Project::createMinimalEvo(const QString &name)
+{
+    AideProject a;
+    const QByteArray nameUtf8 = name.toUtf8();
+    aide_project_create_minimal_evo(&a, nameUtf8.constData());
+
+    Project p;
+    aideToProject(a, &p);
+    aide_project_free(&a);
+    return p;
+}
+
 Project Project::createMinimalAsm(const QString &name)
 {
     AideProject a;

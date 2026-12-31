@@ -2,6 +2,7 @@
 #include "CSymbolParser.h"
 #include "AsmSymbolParser.h"
 #include "BasicSymbolParser.h"
+#include "EvoSymbolParser.h"
 #include "IncludeGraph.h"
 
 #include <QFile>
@@ -41,7 +42,19 @@ void SymbolIndexer::indexFile(const QString &absolutePath)
     // HighlighterFactory for why content sniffing is not used.
     const bool isBasic = suffix == QLatin1String("b") || suffix == QLatin1String("bas")
                          || (m_language == ProjectLanguage::Basic && suffix == QLatin1String("h"));
-    if (isBasic) {
+    if (suffix == QLatin1String("e")) {
+        const auto result = EvoSymbolParser::parse(text, absolutePath);
+        symbols = result.symbols;
+        // The project's own modules are its include graph: '*calc' -> calc.e
+        for (const QString &module : result.modules) {
+            if (!module.startsWith(QLatin1Char('*')))
+                continue;
+            const QString resolved = IncludeGraph::resolveInclude(module.mid(1) + QStringLiteral(".e"),
+                                                                  false, fileDir, m_includePaths);
+            if (!resolved.isEmpty())
+                resolvedIncludes << resolved;
+        }
+    } else if (isBasic) {
         const auto result = BasicSymbolParser::parse(text, absolutePath);
         symbols = result.symbols;
         for (const QString &inc : result.includes) {

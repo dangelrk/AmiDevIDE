@@ -69,6 +69,25 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     m_aceRootEdit->setClearButtonEnabled(true);
     m_aceRootEdit->setToolTip(tr("Directory with bin/ace and sdk/ACE. Empty: the toolchain root."));
     connect(m_toolchainRootEdit, &QLineEdit::textChanged, m_aceRootEdit, &QLineEdit::setPlaceholderText);
+    // Optional as well: only E-VO projects need these two.
+    toolchainForm->addRow(tr("E-VO root (Amiga E):"),
+                           pathRow(toolchainGroup, m_evoRootEdit, settings.evoRoot(),
+                                   this, SLOT(browseEvoRoot())));
+    const auto evoDefault = [this](const QString &root) {
+        m_evoRootEdit->setPlaceholderText(root + QStringLiteral("/sdk/EVO"));
+    };
+    evoDefault(m_toolchainRootEdit->text());
+    m_evoRootEdit->setClearButtonEnabled(true);
+    m_evoRootEdit->setToolTip(tr("Directory of the Amiga E compiler E-VO, with Bin/EVO and Modules. "
+                                 "Empty: sdk/EVO in the toolchain root."));
+    connect(m_toolchainRootEdit, &QLineEdit::textChanged, this, evoDefault);
+    toolchainForm->addRow(tr("vamos program:"),
+                           pathRow(toolchainGroup, m_vamosEdit, settings.vamosProgram(),
+                                   this, SLOT(browseVamos())));
+    m_vamosEdit->setClearButtonEnabled(true);
+    m_vamosEdit->setPlaceholderText(tr("not found (only needed for E-VO)"));
+    m_vamosEdit->setToolTip(tr("E-VO is an Amiga program; vamos from amitools runs it on this computer. "
+                               "Empty: looked for automatically."));
     toolchainForm->addRow(tr("make program:"),
                            pathRow(toolchainGroup, m_makeProgramEdit, settings.makeProgram(),
                                    this, SLOT(browseMakeProgram())));
@@ -238,6 +257,22 @@ void SettingsDialog::browseAceRoot()
         m_aceRootEdit->setText(dir);
 }
 
+void SettingsDialog::browseEvoRoot()
+{
+    const QString start = m_evoRootEdit->text().trimmed().isEmpty() ? m_evoRootEdit->placeholderText()
+                                                                  : m_evoRootEdit->text().trimmed();
+    const QString dir = QFileDialog::getExistingDirectory(this, tr("Select E-VO Root"), start);
+    if (!dir.isEmpty())
+        m_evoRootEdit->setText(dir);
+}
+
+void SettingsDialog::browseVamos()
+{
+    const QString path = QFileDialog::getOpenFileName(this, tr("Select vamos Program"), m_vamosEdit->text());
+    if (!path.isEmpty())
+        m_vamosEdit->setText(path);
+}
+
 void SettingsDialog::browseAmivcs()
 {
     const QString path = QFileDialog::getOpenFileName(this, tr("Select amivcs Program"), m_amivcsEdit->text());
@@ -346,8 +381,23 @@ void SettingsDialog::accept()
         return;
     }
 
+    const QString evoRoot = m_evoRootEdit->text().trimmed();
+    if (!evoRoot.isEmpty() && !AppSettings::looksLikeEvo(evoRoot)) {
+        QMessageBox::warning(this, tr("E-VO root"),
+                             tr("There is no E-VO in\n%1\n\nThe directory must contain Bin/EVO and "
+                                "Modules. Leave the field empty to use sdk/EVO in the toolchain. Other "
+                                "Amiga E compilers are not supported.")
+                                 .arg(evoRoot));
+        return;
+    }
+
     AppSettings &settings = AppSettings::instance();
     settings.setAceRoot(aceRoot);
+    settings.setEvoRoot(evoRoot);
+    // Found automatically: do not pin it down, it may move
+    const QString vamos = m_vamosEdit->text().trimmed();
+    if (vamos != settings.vamosProgram())
+        settings.setVamosProgram(vamos);
     settings.setToolchainRoot(m_toolchainRootEdit->text());
     settings.setMakeProgram(m_makeProgramEdit->text());
     settings.setAmivcsProgram(m_amivcsEdit->text().trimmed());

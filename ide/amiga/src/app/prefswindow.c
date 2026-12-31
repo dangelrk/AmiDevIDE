@@ -26,6 +26,7 @@
 #define ENV_SDKROOT    "AmigaIDE/sdkroot"
 #define ENV_VBCCROOT   "AmigaIDE/vbccroot"
 #define ENV_ACEROOT    "AmigaIDE/aceroot"
+#define ENV_EVOROOT    "AmigaIDE/evoroot"
 #define ENV_AMIVCS     "AmigaIDE/amivcs"
 #define ENV_AMIVCSGUI  "AmigaIDE/amivcs-gui"
 #define ENV_SDKROOT_PREFIX "AmigaIDE/sdkroot-" /* + SDK id */
@@ -54,7 +55,7 @@ static const char *g_prefsTabTitles[] = { "Allgemein", "SDK-Pfade", NULL };
 
 static Object *g_app;
 static Object *g_window;
-static Object *g_makeStr, *g_sdkRootStr, *g_toolchainRootStr, *g_aceRootStr, *g_amivcsStr, *g_amivcsGuiStr;
+static Object *g_makeStr, *g_sdkRootStr, *g_toolchainRootStr, *g_aceRootStr, *g_evoRootStr, *g_amivcsStr, *g_amivcsGuiStr;
 static Object *g_register;
 static Object *g_okBtn, *g_cancelBtn;
 
@@ -66,6 +67,7 @@ static char g_makeProgram[64]   = "make";
 static char g_sdkRoot[64]       = "SDK:";
 static char g_toolchainRoot[64] = "vbcc:";
 static char g_aceRoot[128] = "ACE:";
+static char g_evoRoot[128]; /* "" = found by checkwindow_find_evo() */
 static char g_amivcsProgram[128] = "amivcs";
 static char g_amivcsGuiProgram[128] = "amivcs-gui";
 
@@ -213,6 +215,7 @@ void prefswindow_load(void)
     load_var(ENV_SDKROOT, g_sdkRoot, sizeof(g_sdkRoot), "SDK:");
     load_var(ENV_VBCCROOT, g_toolchainRoot, sizeof(g_toolchainRoot), "vbcc:");
     load_var(ENV_ACEROOT, g_aceRoot, sizeof(g_aceRoot), "ACE:");
+    load_var(ENV_EVOROOT, g_evoRoot, sizeof(g_evoRoot), "");
     load_var(ENV_AMIVCS, g_amivcsProgram, sizeof(g_amivcsProgram), "amivcs");
     load_var(ENV_AMIVCSGUI, g_amivcsGuiProgram, sizeof(g_amivcsGuiProgram), "amivcs-gui");
 
@@ -251,6 +254,7 @@ void prefswindow_init(Object *app)
     g_sdkRootStr = StringObject, StringFrame, MUIA_String_MaxLen, sizeof(g_sdkRoot), End;
     g_toolchainRootStr = StringObject, StringFrame, MUIA_String_MaxLen, sizeof(g_toolchainRoot), End;
     g_aceRootStr = StringObject, StringFrame, MUIA_String_MaxLen, sizeof(g_aceRoot), End;
+    g_evoRootStr = StringObject, StringFrame, MUIA_String_MaxLen, sizeof(g_evoRoot), End;
     g_amivcsStr = StringObject, StringFrame, MUIA_String_MaxLen, sizeof(g_amivcsProgram), End;
     g_amivcsGuiStr = StringObject, StringFrame, MUIA_String_MaxLen, sizeof(g_amivcsGuiProgram), End;
     g_okBtn = SimpleButton("_OK");
@@ -282,8 +286,12 @@ void prefswindow_init(Object *app)
                         Child, Label("SDK-Root:"),        Child, g_sdkRootStr,
                         Child, Label("Toolchain-Root (vbcc):"), Child, g_toolchainRootStr,
                         Child, Label("ACE-Root:"),        Child, g_aceRootStr,
+                        Child, Label("E-VO-Root:"),       Child, g_evoRootStr,
                         Child, Label("AmiVCS-Programm:"), Child, g_amivcsStr,
                         Child, Label("AmiVCS-GUI:"),      Child, g_amivcsGuiStr,
+                    End,
+                    Child, TextObject,
+                        MUIA_Text_Contents, (ULONG)"E-VO-Root leer = \"evo\" aus dem Pfad, sonst der Ordner bei EModules:.",
                     End,
                     Child, RectangleObject, End,
                 End,
@@ -330,6 +338,7 @@ void prefswindow_show(void)
     set(g_sdkRootStr, MUIA_String_Contents, g_sdkRoot);
     set(g_toolchainRootStr, MUIA_String_Contents, g_toolchainRoot);
     set(g_aceRootStr, MUIA_String_Contents, g_aceRoot);
+    set(g_evoRootStr, MUIA_String_Contents, g_evoRoot);
     set(g_amivcsStr, MUIA_String_Contents, g_amivcsProgram);
     set(g_amivcsGuiStr, MUIA_String_Contents, g_amivcsGuiProgram);
     {
@@ -380,6 +389,13 @@ int prefswindow_handle_id(long id)
             copy_str(g_aceRoot, ace[0] ? ace : "ACE:", sizeof(g_aceRoot));
             free(ace);
         }
+        get(g_evoRootStr, MUIA_String_Contents, &v);
+        {
+            /* optional tool: empty means evo from the path */
+            char *evo = aide_str_trim_dup(v ? (char *)v : "");
+            copy_str(g_evoRoot, evo, sizeof(g_evoRoot));
+            free(evo);
+        }
         get(g_amivcsStr, MUIA_String_Contents, &v);
         {
             /* optional tool: empty means the default "amivcs" */
@@ -416,6 +432,7 @@ int prefswindow_handle_id(long id)
         SetVar((CONST_STRPTR)ENV_SDKROOT, (CONST_STRPTR)g_sdkRoot, -1, GVF_GLOBAL_ONLY | GVF_SAVE_VAR);
         SetVar((CONST_STRPTR)ENV_VBCCROOT, (CONST_STRPTR)g_toolchainRoot, -1, GVF_GLOBAL_ONLY | GVF_SAVE_VAR);
         SetVar((CONST_STRPTR)ENV_ACEROOT, (CONST_STRPTR)g_aceRoot, -1, GVF_GLOBAL_ONLY | GVF_SAVE_VAR);
+        SetVar((CONST_STRPTR)ENV_EVOROOT, (CONST_STRPTR)g_evoRoot, -1, GVF_GLOBAL_ONLY | GVF_SAVE_VAR);
         SetVar((CONST_STRPTR)ENV_AMIVCS, (CONST_STRPTR)g_amivcsProgram, -1, GVF_GLOBAL_ONLY | GVF_SAVE_VAR);
         SetVar((CONST_STRPTR)ENV_AMIVCSGUI, (CONST_STRPTR)g_amivcsGuiProgram, -1, GVF_GLOBAL_ONLY | GVF_SAVE_VAR);
 
@@ -450,5 +467,6 @@ const char *prefs_make_program(void) { return g_makeProgram; }
 const char *prefs_sdk_root(void) { return g_sdkRoot; }
 const char *prefs_toolchain_root(void) { return g_toolchainRoot; }
 const char *prefs_ace_root(void) { return g_aceRoot; }
+const char *prefs_evo_root(void) { return g_evoRoot; }
 const char *prefs_amivcs_program(void) { return g_amivcsProgram; }
 const char *prefs_amivcs_gui_program(void) { return g_amivcsGuiProgram; }

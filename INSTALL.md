@@ -45,6 +45,8 @@ herauszufinden, ob etwas fehlt.
 | vbcc PosixLib | 3.0 | `https://aminet.net/dev/c/vbcc_PosixLib.lha` | automatisch, entpackt (`include`, `AmigaOS3/posix.lib`) | `toolchain/sdk/PosixLib/` |
 | SQLite 3 (Amiga) | 3.34.0.a | `https://aminet.net/biz/dbase/sqlite-3.34.0.a-amiga.lha` | automatisch geladen und von `acd-sqlite` mit vbcc gebaut (die beiliegende `libsqlite3.a` ist mit gcc gebaut und wird nicht verwendet); braucht `tclsh` | `toolchain/sdk/SQLite3/` (`include/sqlite3.h`, `lib/sqlite3.lib`) |
 | Roadshow SDK | 1.8 | `https://www.amigafuture.de/app.php/dlext/details?df_id=3658` (Download-Formular) | **manuell** nach `var/downloads/` legen, dann automatisch entpackt; fehlt es, nur eine Warnung (§5) | `toolchain/sdk/Roadshow/` |
+| E-VO (Amiga E), optional | 3.10.0 | `https://aminet.net/dev/e/evo.lha` | nur mit dem eigenen Ziel `acd-evo`, entpackt (§4a) | `toolchain/sdk/EVO/` |
+| vamos (amitools), optional | – | `pipx install 'amitools[vamos]'` | **manuell**, führt E-VO auf dem Host aus (§4a) | Benutzerinstallation |
 | Kickstart-ROM, Workbench-HDF | – | **nur du selbst** (z. B. Amiga Forever) | **manuell** (§7) | `var/emu/...` |
 | FS-UAE | – | `https://fs-uae.net/download/` | manuell, optional | Systeminstallation |
 | Qt 6 | 6.12.1 auf macOS verifiziert | `https://www.qt.io/download-qt-installer-oss` oder Paketmanager | manuell, nur für die IDE | beliebig, per `CMAKE_PREFIX_PATH` |
@@ -267,6 +269,36 @@ IDE und die Tools `ace`, `yap`, `bas` fehlen dann (`acd-doctor` meldet das).
 
 ---
 
+## 4a. Amiga E mit E-VO (optional)
+
+Für Amiga-E-Projekte benutzt die IDE den Compiler **E-VO** von Darren Coles.
+Nur E-VO wird unterstützt, keine anderen E-Compiler (EC, CreativE, ECX).
+
+E-VO ist ein Amiga-Programm. Auf dem Host führt es `vamos` aus den
+[amitools](https://github.com/cnvogelg/amitools) aus. Beides gehört nicht zu
+`acd-toolchain`:
+
+```sh
+cmake --build build --target acd-evo      # lädt evo.lha → toolchain/sdk/EVO
+pipx install 'amitools[vamos]'            # oder: uv tool install 'amitools[vamos]'
+```
+
+`acd-evo` installiert vamos nicht, sondern meldet nur, ob es gefunden wurde.
+In der Qt-IDE stehen beide unter *Options ▸ Global Settings*:
+
+- **E-VO root**: Verzeichnis mit `Bin/EVO` und `Modules`. Leer = `sdk/EVO` im
+  Toolchain-Verzeichnis.
+- **vamos program**: Leer = automatisch gesucht (`toolchain/bin`, `PATH`,
+  `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`).
+
+Fehlt eines davon, lassen sich E-Projekte bearbeiten; der Build nennt, was
+fehlt. Unter Windows ist vamos nicht getestet.
+
+Die Sprache steht in der `.aproj` als `"language": "evo"`. IDE-Versionen bis
+0.9 kennen sie nicht und lesen das Projekt als C.
+
+---
+
 ## 5. SDKs ohne automatischen Download (manuell)
 
 `bootstrap/acd_install_sdk.py` installiert NDK 3.2, MUI 3.8, MCC (NList und
@@ -422,6 +454,7 @@ python3 bootstrap/acd_build_tools.py [--force] [--only vbcc,vasm,vlink]
 python3 bootstrap/acd_install_sdk.py [--force]
 python3 bootstrap/acd_sqlite.py [--force]
 python3 bootstrap/acd_ace.py [--force]
+python3 bootstrap/acd_fetch.py --only evo && python3 bootstrap/acd_evo.py [--force]   # optional, §4a
 (cd var/src/acebasic/src/make && make -f Makefile-host && make -f Makefile-host install VBCC="$PWD/../../../../toolchain")
 python3 bootstrap/acd_gen_config.py [--kickstart PFAD] [--workbench PFAD]
 ```
@@ -565,6 +598,7 @@ python3 emulator/acd_emu.py --serial
 | reqtools | `https://aminet.net/util/libs/ReqToolsDev.lha` (Header), `https://aminet.net/util/libs/ReqToolsUsr.lha` (Library) | Header nach `SDK:reqtools/include/`, Library nach `LIBS:` |
 | GNU make | `https://aminet.net/dev/c/make-4.4.1.lha` (4.4.1, auch `https://github.com/dmcoles/gnu_make_amiga/releases`) oder `https://aminet.net/dev/c/make_bin.lha` (3.76.1); beide ohne ixemul | `make` nach `C:` oder in einen Pfad im `PATH` |
 | ACE BASIC 3.0.1 (Original, **ungepatcht**) | `https://aminet.net/dev/basic/ace-basic.lha` | z. B. `Work:ACE`, mit den Assigns `ACE:`, `ACElib:`, `ACEinclude:`, `ACEbmaps:` (§8.3) |
+| E-VO (Amiga E), optional, getestet mit 3.8.1 | `https://aminet.net/dev/e/evo.lha` | per Installer oder Ordner kopieren, z. B. `Work:EVO`; `Assign EModules: Work:EVO/Modules` und `Path Work:EVO/Bin ADD`, oder E-VO-Root in den Einstellungen (§8.5) |
 
 Erwartetes Layout der Assigns (aus `ide/amiga/Makefile.amiga`,
 `templates/project-makefiles/Makefile.amigaos`, `ide/core/src/aide_makegen.c`):
@@ -681,11 +715,16 @@ Die MUI-IDE speichert ihre Einstellungen in `ENVARC:AmigaIDE/`:
 | `AmigaIDE/sdkroot` | `SDK:` |
 | `AmigaIDE/vbccroot` | `vbcc:` (nur vbcc, vasm, vlink) |
 | `AmigaIDE/aceroot` | `ACE:` |
+| `AmigaIDE/evoroot` | leer: `evo` aus dem Pfad, sonst `Bin/EVO` neben dem Ordner von `EModules:` |
 
 Mit einem eigenen `aceroot` (z. B. `Work:ACE`) nennt das Makefile `ace`,
 `yap` und die Libraries über diesen Pfad. `ACEbmaps:`, `ACEinclude:` und
 `ACE:` sind in ACE fest eingebaut; fehlende setzt die IDE beim Build eines
 BASIC-Projekts selbst, vorhandene ändert sie nicht.
+
+Mit einem eigenen `evoroot` (z. B. `Work:EVO`) ruft das Makefile
+`Work:EVO/Bin/EVO` auf. Fehlt `EModules:`, setzt es die IDE beim Build auf
+`Work:EVO/Modules`; ein vorhandenes ändert sie nicht.
 
 In der Qt-IDE heißt das Feld *Options ▸ Global Settings ▸ ACE BASIC root*:
 ein Verzeichnis mit `bin/ace` und `sdk/ACE` (so legt es `make install` von

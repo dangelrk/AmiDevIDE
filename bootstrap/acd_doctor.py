@@ -179,6 +179,23 @@ def check_sdks(r: Report) -> None:
         r.bad("no .sfd files -- call tips and signature help will be empty")
 
 
+def check_evo(r: Report) -> None:
+    """Amiga E projects: E-VO and the vamos that runs it. Both optional, and
+    vamos only matters once E-VO is there."""
+    from acd_evo import TARGET, VAMOS_HINT, evo_version, find_vamos
+    step("Amiga E (E-VO, optional)")
+    if not (TARGET / "Bin" / "EVO").is_file():
+        info("E-VO           not installed -- only E-VO projects need it "
+             "(cmake --build build --target acd-evo)")
+        return
+    ok(f"{'E-VO':14s} {evo_version(TARGET)}  {rel(TARGET)}")
+    vamos = find_vamos()
+    if vamos:
+        ok(f"{'vamos':14s} {vamos}")
+    else:
+        r.soft(f"{'vamos':14s} not found -- {VAMOS_HINT}")
+
+
 def check_configs(r: Report) -> None:
     step("Generated configuration")
     for name in CONFIGS:
@@ -305,6 +322,7 @@ def main() -> int:
     check_tools(r)
     check_targets(r)
     check_sdks(r)
+    check_evo(r)
     check_configs(r)
     check_emulator(r)
     check_compile(r)

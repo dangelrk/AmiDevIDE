@@ -21,11 +21,13 @@ AIDE_CORE_SOURCES = \
 	src/aide_symbol.c \
 	src/aide_issue.c \
 	src/aide_diag.c \
+	src/aide_evodiag.c \
 	src/aide_project.c \
 	src/aide_sdk.c \
 	src/aide_toolchain.c \
 	src/aide_vccfg.c \
 	src/aide_makegen.c \
+	src/aide_makegen_evo.c \
 	src/aide_logtail.c \
 	src/aide_hunk.c \
 	src/aide_disasm.c \
@@ -35,6 +37,8 @@ AIDE_CORE_SOURCES = \
 	src/aide_asmparser.c \
 	src/aide_basicparser.c \
 	src/aide_basic_keywords.c \
+	src/aide_evoparser.c \
+	src/aide_evo_keywords.c \
 	src/aide_includegraph.c \
 	src/aide_sfd.c \
 	src/aide_autodoc.c \

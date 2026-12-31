@@ -265,6 +265,7 @@ void MainWindow::createActions()
     addNewFileMenu->addAction(tr("C Header..."), this, [this] { addNewFileToProject(Category::CHeader); });
     addNewFileMenu->addAction(tr("Assembler Source..."), this, [this] { addNewFileToProject(Category::AsmSource); });
     addNewFileMenu->addAction(tr("BASIC Source..."), this, [this] { addNewFileToProject(Category::BasicSource); });
+    addNewFileMenu->addAction(tr("Amiga E Source (E-VO)..."), this, [this] { addNewFileToProject(Category::EvoSource); });
     addNewFileMenu->addAction(tr("Assembler Include..."), this, [this] { addNewFileToProject(Category::AsmInclude); });
     m_recentProjectsMenu = projectMenu->addMenu(tr("Open &Recent"));
     loadRecentProjectsMenu();
@@ -345,6 +346,12 @@ void MainWindow::formatCurrentFile()
         statusBar()->showMessage(tr("No file open."), 3000);
         return;
     }
+    // Formatting goes by { }, which are no blocks in E: it would only take
+    // the indentation away.
+    if (editor->filePath().endsWith(QLatin1String(".e"), Qt::CaseInsensitive)) {
+        statusBar()->showMessage(tr("Format Document is not available for Amiga E sources."), 3000);
+        return;
+    }
 
     const QByteArray original = editor->toPlainText().toUtf8();
     char *reindented = aide_reindent_braces(original.constData(), "    ");
@@ -369,7 +376,7 @@ void MainWindow::addExistingFileToProject()
 
     const QStringList paths = QFileDialog::getOpenFileNames(
         this, tr("Add Existing Files to Project"), m_project->projectRoot(),
-        tr("Amiga sources (*.c *.h *.s *.asm *.i);;All Files (*)"));
+        tr("Amiga sources (*.c *.h *.s *.asm *.i *.b *.bas *.e);;All Files (*)"));
     if (paths.isEmpty())
         return;
 
@@ -427,9 +434,15 @@ void MainWindow::addNewFileToProject(AddFileDialog::FileCategory category)
         QMessageBox::warning(this, tr("Add New File"), tr("Could not create file:\n%1").arg(fullPath));
         return;
     }
+    using Category = AddFileDialog::FileCategory;
+    // One program per project; every further E source is a module.
+    if (category == Category::EvoSource
+        && std::any_of(m_project->sources.cbegin(), m_project->sources.cend(), [](const SourceFile &s) {
+               return s.path.endsWith(QLatin1String(".e"), Qt::CaseInsensitive);
+           }))
+        file.write("OPT MODULE\n\n");
     file.close();
 
-    using Category = AddFileDialog::FileCategory;
     if (category == Category::CHeader || category == Category::AsmInclude)
         m_project->headers << relPath;
     else
@@ -528,7 +541,7 @@ void MainWindow::showAboutDialog()
         this, tr("About AmigaIDE"),
         tr("<h3>AmigaIDE</h3>"
            "<p>Version %1</p>"
-           "<p>A native Qt6 IDE for the AmigaOS m68k cross-compile toolchain: vbcc/vasm/vlink for C and assembler, ACE BASIC for BASIC.</p>"
+           "<p>A native Qt6 IDE for the AmigaOS m68k cross-compile toolchain: vbcc/vasm/vlink for C and assembler, ACE BASIC for BASIC, E-VO for Amiga E.</p>"
            "<p>%2</p>")
             .arg(QStringLiteral(AMIGAIDE_VERSION_FULL), QStringLiteral(AMIGAIDE_COPYRIGHT_STRING)));
 }
@@ -542,7 +555,7 @@ void MainWindow::openFile()
 {
     const QString path = QFileDialog::getOpenFileName(
         this, tr("Open File"), QString(),
-        tr("Amiga sources (*.c *.h *.s *.asm *.i);;All Files (*)"));
+        tr("Amiga sources (*.c *.h *.s *.asm *.i *.b *.bas *.e);;All Files (*)"));
     if (!path.isEmpty())
         openFileAt(path);
 }
@@ -848,7 +861,7 @@ void MainWindow::stopBuild()
 void MainWindow::onBuildStarted()
 {
     m_outputPane->clearOutput();
-    if (m_project) {
+    if (m_project && m_project->language != ProjectLanguage::Evo) { // E-VO takes nothing from the SDKs
         for (const QString &id : SdkRegistry::instance().missingIds(m_project->sdks.selected))
             m_outputPane->appendLine(tr("Warning: SDK \"%1\" is not installed; its paths are left out.").arg(id));
     }
@@ -1079,7 +1092,9 @@ void MainWindow::openProjectAt(const QString &path)
     statusBar()->showMessage(tr("Opened project \"%1\"").arg(m_project->name), 3000);
     vcsProjectChanged();
 
-    const QStringList missing = SdkRegistry::instance().missingIds(m_project->sdks.selected);
+    const QStringList missing = m_project->language == ProjectLanguage::Evo // takes nothing from the SDKs
+                                    ? QStringList()
+                                    : SdkRegistry::instance().missingIds(m_project->sdks.selected);
     if (!missing.isEmpty()) {
         QMessageBox::warning(this, tr("Missing SDKs"),
                              tr("This project uses SDKs that are not installed here:\n\n%1\n\n"
@@ -1244,7 +1259,9 @@ void MainWindow::onFileIndexed(const QString &path, QList<Symbol> symbols, QStri
 
 void MainWindow::refreshCompletionWords()
 {
-    QStringList words = CompletionModel::staticKeywords();
+    QStringList words = m_project && m_project->language == ProjectLanguage::Evo
+                            ? CompletionModel::evoKeywords()
+                            : CompletionModel::staticKeywords();
     for (const Symbol &s : m_symbolDatabase.allSymbols())
         words << s.name;
     for (const QString &fn : m_sfdIndex.allFunctionNames())

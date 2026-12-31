@@ -75,6 +75,7 @@ static const char *language_to_string(AideProjectLanguage l)
 {
     if (l == AIDE_LANG_BASIC) return "basic";
     if (l == AIDE_LANG_ASM) return "asm";
+    if (l == AIDE_LANG_EVO) return "evo";
     return "c";
 }
 
@@ -82,6 +83,7 @@ static AideProjectLanguage language_from_string(const char *s)
 {
     if (s && strcmp(s, "basic") == 0) return AIDE_LANG_BASIC;
     if (s && strcmp(s, "asm") == 0) return AIDE_LANG_ASM;
+    if (s && strcmp(s, "evo") == 0) return AIDE_LANG_EVO;
     return AIDE_LANG_C;
 }
 
@@ -705,6 +707,18 @@ void aide_project_create_minimal_basic(AideProject *p, const char *name)
     aide_strlist_push(&p->sources, "src/main.b");
     aide_strlist_push(&p->editor.openFiles, "src/main.b");
     strset(&p->editor.activeFile, "src/main.b");
+}
+
+/* Amiga E for E-VO: no startup object and no libraries, E-VO links itself. */
+void aide_project_create_minimal_evo(AideProject *p, const char *name)
+{
+    aide_project_init(p);
+    p->language = AIDE_LANG_EVO;
+    strset(&p->name, name);
+    strset(&p->output.binary, name);
+    aide_strlist_push(&p->sources, "src/main.e");
+    aide_strlist_push(&p->editor.openFiles, "src/main.e");
+    strset(&p->editor.activeFile, "src/main.e");
 }
 
 void aide_project_create_minimal_asm(AideProject *p, const char *name)

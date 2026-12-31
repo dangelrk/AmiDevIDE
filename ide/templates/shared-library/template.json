@@ -1,6 +1,6 @@
 {
   "id": "shared-library",
-  "order": 8,
+  "order": 9,
   "name": {
     "de": "Shared Library (.library)",
     "en": "Shared library (.library)"

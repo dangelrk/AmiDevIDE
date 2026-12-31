@@ -1,6 +1,6 @@
 {
   "id": "cli-tool",
-  "order": 4,
+  "order": 5,
   "name": {
     "de": "Shell-Befehl (ReadArgs)",
     "en": "Shell command (ReadArgs)"

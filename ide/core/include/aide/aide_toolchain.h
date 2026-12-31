@@ -12,6 +12,8 @@ extern "C" {
 typedef struct AideToolchainConfig {
     char *root;
     char *aceRoot; /* NULL = ACE BASIC in its default place, see below */
+    char *evoRoot; /* NULL = E-VO in its default place, see below */
+    char *vamosProgram; /* host only; NULL = "vamos" from the path */
 } AideToolchainConfig;
 
 void aide_toolchain_init(AideToolchainConfig *tc, const char *root);
@@ -24,6 +26,16 @@ void aide_toolchain_free(AideToolchainConfig *tc);
  * Amiga bin/{ace,yap} + lib (the drawer from Aminet). A trailing '/' is
  * dropped -- to AmigaDOS "Work:ACE/" + "/bin" would be the parent. */
 void aide_toolchain_set_ace_root(AideToolchainConfig *tc, const char *ace_root);
+
+/* E-VO (the only Amiga E compiler supported) in its own drawer, as its
+ * archive unpacks: Bin/EVO, Modules/. The default is `root`/sdk/EVO on the
+ * host and the command "evo" from the path on the Amiga; NULL or "" selects
+ * it. A trailing '/' is dropped. */
+void aide_toolchain_set_evo_root(AideToolchainConfig *tc, const char *evo_root);
+
+/* E-VO is an Amiga program; on the host vamos (from amitools) runs it.
+ * NULL or "" = "vamos" from the path. */
+void aide_toolchain_set_vamos_program(AideToolchainConfig *tc, const char *program);
 
 /* ".exe" when built for Windows, "" otherwise -- decided at compile time
  * via #ifdef _WIN32/__CYGWIN__, matching Q_OS_WIN's scope exactly. */
@@ -46,6 +58,9 @@ char *aide_toolchain_ace_sdk_dir(const AideToolchainConfig *tc);
 char *aide_toolchain_ace_lib_dir(const AideToolchainConfig *tc);
 char *aide_toolchain_ace_include_dir(const AideToolchainConfig *tc);
 char *aide_toolchain_ace_bmaps_dir(const AideToolchainConfig *tc);
+
+/* The host's E-VO drawer: evoRoot if set, else `root`/sdk/EVO. */
+char *aide_toolchain_evo_dir(const AideToolchainConfig *tc);
 
 #ifdef __cplusplus
 }

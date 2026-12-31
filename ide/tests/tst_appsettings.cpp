@@ -24,6 +24,7 @@ private slots:
     void keepsPathsThatStillExist();
     void reportsNothingWhenThereIsNothingToDo();
     void aceRootIsOptionalAndHealed();
+    void evoRootIsOptionalAndHealed();
 
 private:
     QTemporaryDir m_dir;
@@ -170,6 +171,33 @@ void TstAppSettings::aceRootIsOptionalAndHealed()
     QCOMPARE(changes.size(), 1);
     QVERIFY(changes.first().contains(gone));
     QCOMPARE(settings.aceRoot(), QString());
+}
+
+void TstAppSettings::evoRootIsOptionalAndHealed()
+{
+    AppSettings &settings = AppSettings::instance();
+    const QString root = makeToolchain(QStringLiteral("with-evo"));
+    settings.setToolchainRoot(root);
+    QCOMPARE(settings.evoRoot(), QString());
+    QCOMPARE(settings.evoDir(), root + QStringLiteral("/sdk/EVO"));
+
+    const QString evo = m_dir.filePath(QStringLiteral("evo"));
+    QVERIFY(QDir().mkpath(evo + QStringLiteral("/Bin")));
+    QFile program(evo + QStringLiteral("/Bin/EVO"));
+    QVERIFY(program.open(QIODevice::WriteOnly));
+    program.close();
+    QVERIFY(!AppSettings::looksLikeEvo(evo));
+    QVERIFY(QDir().mkpath(evo + QStringLiteral("/Modules")));
+    QVERIFY(AppSettings::looksLikeEvo(evo));
+    settings.setEvoRoot(evo);
+    QVERIFY(settings.migrateStaleSettings().isEmpty());
+    QCOMPARE(settings.evoDir(), evo);
+
+    settings.setEvoRoot(m_dir.filePath(QStringLiteral("no-evo")));
+    settings.setVamosProgram(m_dir.filePath(QStringLiteral("no-vamos")));
+    QCOMPARE(settings.migrateStaleSettings().size(), 2);
+    QCOMPARE(settings.evoRoot(), QString());
+    QVERIFY(settings.vamosProgram() != m_dir.filePath(QStringLiteral("no-vamos")));
 }
 
 QTEST_MAIN(TstAppSettings)

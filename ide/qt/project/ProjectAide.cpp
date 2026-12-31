@@ -40,6 +40,7 @@ void projectToAide(const Project &p, AideProject *a)
     setStr(&a->name, p.name);
     a->language = p.language == ProjectLanguage::Basic ? AIDE_LANG_BASIC
                 : p.language == ProjectLanguage::Asm   ? AIDE_LANG_ASM
+                : p.language == ProjectLanguage::Evo   ? AIDE_LANG_EVO
                                                        : AIDE_LANG_C;
     a->output.kind = p.output.kind == OutputKind::Library       ? AIDE_OUTPUT_LIBRARY
                    : p.output.kind == OutputKind::SharedLibrary ? AIDE_OUTPUT_SHARED_LIBRARY
@@ -100,6 +101,7 @@ void aideToProject(const AideProject &a, Project *p)
     p->name = QString::fromUtf8(a.name);
     p->language = a.language == AIDE_LANG_BASIC ? ProjectLanguage::Basic
                 : a.language == AIDE_LANG_ASM   ? ProjectLanguage::Asm
+                : a.language == AIDE_LANG_EVO   ? ProjectLanguage::Evo
                                                 : ProjectLanguage::C;
     p->output.kind = a.output.kind == AIDE_OUTPUT_LIBRARY        ? OutputKind::Library
                    : a.output.kind == AIDE_OUTPUT_SHARED_LIBRARY ? OutputKind::SharedLibrary

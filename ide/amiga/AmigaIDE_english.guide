@@ -5,7 +5,7 @@
 @node Main "AmigaIDE - Manual"
 
                          @{b}AmigaIDE 0.9@{ub}
-       Development environment for vbcc, vasm, vlink and ACE BASIC
+   Development environment for vbcc, vasm, vlink, ACE BASIC and Amiga E
 
 The programs' user interface is in German. This manual quotes their
 menus and messages verbatim, with an English gloss on first use.
@@ -31,6 +31,7 @@ try it with copies of your data first; use at your own risk.
   @{" Disassembler         " link Disassembler}  Viewing hunk files
   @{" Version control      " link Versionen}  AmiVCS: commit, branches, history
   @{" ACE BASIC            " link Basic}  BASIC projects on the Amiga
+  @{" Amiga E (E-VO)       " link Evo}  E projects with the compiler E-VO
   @{" Keyboard shortcuts   " link Tasten}  All keys at a glance
   @{" Known limitations    " link Grenzen}  What does not work (yet)
   @{" Version history      " link Geschichte}  What changed when
@@ -110,6 +111,7 @@ Back up the old library before replacing it, in case another program
   vbcc target  m68k-amigaos in vbcc:targets/
   NDK 3.2      in SDK:NDK_3.2/
   ACE BASIC    only for BASIC projects, see @{" ACE BASIC " link Basic}
+  E-VO         only for Amiga E projects, see @{" Amiga E (E-VO) " link Evo}
 
 All of these are available on Aminet:
 
@@ -126,6 +128,7 @@ All of these are available on Aminet:
 Of make you only need the file make from the archive, copied to C:.
 If make is missing, AmigaIDE names these packages when building.
   dev/basic/ace-basic.lha           ACE BASIC
+  dev/e/evo.lha                     E-VO (Amiga E)
 
 The vbcc target m68k-amigaos is available at
 http://sun.hasenbraten.de/vbcc/.
@@ -160,9 +163,9 @@ What is present and what is missing is shown by
 in a window of its own, as a table with name, state, version and
 location or remedy:
 
-  Folders       vbcc:, the vbcc target, SDK root, ACE:
+  Folders       vbcc:, the vbcc target, SDK root, ACE:, EModules:
   Tools         vc, vbccm68k, vasmm68k_mot, vlink, startup.o, make,
-                ace, amivcs, amivcs-gui (each with its version)
+                ace, evo, amivcs, amivcs-gui (each with its version)
   Libraries     muimaster, reqtools, regex, the MUI classes and
                 asl.library, with version and minimum version
   SDKs          each SDK: present, not installed or incomplete;
@@ -170,7 +173,7 @@ location or remedy:
 
 If something is missing, the Aminet package that provides it is shown
 on the right. "optional" means: needed only for certain projects (ACE
-BASIC, AmiVCS). At the top it says how many items are missing.
+BASIC, E-VO, AmiVCS). At the top it says how many items are missing.
 "Erneut prüfen" (Check again) checks once more after an installation.
 If next to a missing SDK there is a directory whose name differs only
 in upper/lower case, "_", "-", "." or spaces (such as SDK:NDK3.2
@@ -237,7 +240,9 @@ The project tree sorts the files into groups: C-Quellen (C sources),
 ASM-Quellen (ASM sources), C-Header (C headers), ASM-Include. In
 BASIC projects, C-Quellen and C-Header are called BASIC-Quellen and
 BASIC-Header instead, in pure assembler projects Quellen (sources)
-and Header (headers). Subdirectories appear as nodes of their own.
+and Header (headers). E-VO projects have only the group
+"E-Quellen (E-VO)" (E sources). Subdirectories appear as nodes of
+their own.
 
   @{b}bold@{ub}      the file that is currently open in the editor
   @{i}italic@{ui}    unsaved changes
@@ -321,12 +326,14 @@ missing from the name, it is appended.
 @{u}Projekt > Neue Datei  (Project > New file)@{uu}
 
 Submenu with C-Quelle (C source), C-Header (C header), ASM-Quelle
-(ASM source), ASM-Include and BASIC-Quelle (BASIC source). AmigaIDE
-asks for a name relative to the project, e.g. "src/grafik". Without
-an extension, the matching one is appended:
+(ASM source), ASM-Include, BASIC-Quelle (BASIC source) and
+E-Quelle (E-VO) (Amiga E source). AmigaIDE asks for a name relative to
+the project, e.g. "src/grafik". Without an extension, the matching one
+is appended:
 
   C-Quelle .c    C-Header .h    ASM-Quelle .s (or .asm)
   ASM-Include .i    BASIC-Quelle .b (or .bas)
+  E-Quelle (E-VO) .e
 
 If an extension you typed does not match the type, AmigaIDE asks.
 It also asks if the file already exists. The new file is opened in
@@ -387,6 +394,8 @@ the start.
   Minimal C program           prints "Hello, Amiga!"
   Minimal assembler program   minstart.o, output through dos.library
   Minimal ACE BASIC program   prints "Hello, Amiga!"
+  Minimal Amiga E program (E-VO)
+                              prints "Hello, Amiga!"
   Shell command (ReadArgs)    ReadArgs, $VER, Ctrl-C, return 0/5/20
   MUI program                 window, string gadget, button, menu
                               About/Quit; needs MUI 3.8
@@ -424,7 +433,8 @@ immediately.
 
 @{u}General@{uu}
 
-  Sprache          (Language) C, ACE BASIC or assembler
+  Sprache          (Language) C, ACE BASIC, assembler or Amiga E
+                   (E-VO)
   Ausgabe          (Output) program, link library or shared library
   Name             project name; on creation also the name of the
                    .aproj (renaming later does not rename the file)
@@ -437,6 +447,8 @@ immediately.
   Icon-Datei       (Icon file) .info file, if Icon = file
 
 Only Workbench programs get an icon after the build.
+
+What does not apply to the chosen language is greyed out.
 
 @{u}Compiler@{uu}
 
@@ -589,12 +601,14 @@ These settings apply to all projects.
   Toolchain-Root   (toolchain root) default "vbcc:" (vbcc, vasm and
                    vlink only)
   ACE-Root         (ACE root) default "ACE:" (empty = default)
+  E-VO-Root        (E-VO root) E-VO's folder; empty = "evo" in the
+                   path, otherwise the folder EModules: is in
   AmiVCS-Programm  (AmiVCS program) default "amivcs" (empty = default)
   AmiVCS-GUI       default "amivcs-gui" (empty = default)
 
 Make-Programm, SDK-Root and Toolchain-Root must not be empty. They
 are saved in ENVARC:AmigaIDE/ (make, sdkroot, vbccroot, aceroot,
-amivcs, amivcs-gui), so the values also apply after a reboot.
+evoroot, amivcs, amivcs-gui), so the values also apply after a reboot.
 
 @{u}Page SDK-Pfade (SDK paths)@{uu}
 
@@ -922,6 +936,69 @@ Differences from the Qt version on the PC:
     These issues cannot be jumped to by double-clicking.
 
 @endnode
+@node Evo "Amiga E (E-VO)"
+
+@{b}Amiga E (E-VO)@{ub}
+
+AmigaIDE builds Amiga E projects with the compiler @{b}E-VO@{ub} by Darren
+Coles (Aminet: dev/e/evo.lha). Only E-VO is supported, no other E
+compilers such as EC, CreativE or ECX. Tested with E-VO 3.8.1 on the
+Amiga and 3.10.0 on the PC.
+
+Choose "Sprache: Amiga E (E-VO)" (Language) in the project settings, or
+start with the template "Minimal Amiga E program (E-VO)".
+
+@{u}Setup@{uu}
+
+E-VO's installer enters the assign and the path itself, for example:
+
+  Assign EModules: Work:EVO/Modules
+  Path Work:EVO/Bin ADD
+
+Nothing else is needed then. Programs started from Workbench do not see
+the path set in User-Startup, so AmigaIDE also looks for E-VO beside the
+folder EModules: points to.
+
+Instead you can enter E-VO's folder, e.g. Work:EVO, in
+@{" Settings " link Einstellungen} > E-VO-Root. It must contain Bin/EVO and
+Modules. If EModules: is missing, AmigaIDE points it to this folder when
+building (until the next reboot). An existing one is not changed; if it
+leads elsewhere, the "Ausgabe" (Output) tab shows a warning.
+
+@{u}Program and modules@{uu}
+
+A project makes one program. The main program is the source named like
+the binary, otherwise the first one without OPT MODULE. All other
+sources are modules and need OPT MODULE; "Neue Datei" (New file) writes
+that line itself from the second E source on.
+
+Your own modules are imported with an asterisk, relative to the source:
+
+  MODULE '*util/calc', 'intuition/intuition'
+
+AmigaIDE reads these lines, builds the modules in the right order and,
+after a change, only what depends on it. If two modules need each other,
+the build reports that as an error. The finished modules (.m) are beside
+their sources; "Clean" deletes them.
+
+@{u}Project settings@{uu}
+
+E-VO is compiler, assembler and linker in one. So only optimisation
+(OPTI), debug symbols (DEBUG), defines (names only, no value) and extra
+flags apply. CPU, FPU and stack are set in the source, such as OPT 020
+or OPT STACK=20000. SDKs are not used, the system's modules come from
+EModules:.
+
+@{u}Limitations@{uu}
+
+  - No libraries in E, no debugger EDBG.
+  - "Formatieren" (Format) is not available for E sources.
+  - AmigaIDE up to 0.9 does not know the language and opens an E-VO
+    project as a C project. Do not save it there.
+  - The Qt IDE on the PC runs E-VO with vamos (amitools), see
+    INSTALL.md.
+
+@endnode
 @node Tasten "Keyboard shortcuts"
 
 @{b}Keyboard shortcuts@{ub}
@@ -1067,6 +1144,6 @@ Included in the program is parson (JSON parser, MIT license).
 
 Not included and to be obtained separately are, among others, MUI,
 the MCC classes, reqtools.library, regex.library, vbcc, vasm, vlink,
-the NDK and ACE BASIC. Their own licenses apply in each case.
+the NDK, ACE BASIC and E-VO. Their own licenses apply in each case.
 
 @endnode

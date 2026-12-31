@@ -152,6 +152,9 @@ int aide_makegen_needs_stack_object(const AideProject *project)
      * otherwise pure-BASIC link. */
     if (project->language == AIDE_LANG_BASIC)
         return 0;
+    /* E-VO links by itself; the stack is OPT STACK in the source. */
+    if (project->language == AIDE_LANG_EVO)
+        return 0;
     /* A library has no startup code of its own, and defining __stack in it
      * would collide with the program that links it. */
     if (project->output.kind == AIDE_OUTPUT_LIBRARY
@@ -243,6 +246,9 @@ char *aide_makegen_generate_dialect(const AideToolchainConfig *toolchain, const 
      * all doubt rather than lean on gnu_make_amiga's colon-adjacent-to-
      * whitespace heuristic to also cover "::"-vs-":=" edge cases. */
     const char *assignOp = amiga ? " = " : " := ";
+
+    if (project->language == AIDE_LANG_EVO)
+        return aide_makegen_evo_generate(toolchain, project, project_root, dialect);
 
     aide_strlist_init(&includeDirs);
     aide_strlist_init(&asmIncludeDirs);

@@ -4,6 +4,7 @@
 #include "CHighlighter.h"
 #include "AsmHighlighter.h"
 #include "BasicHighlighter.h"
+#include "EvoHighlighter.h"
 #include "app/AppSettings.h"
 
 #include <QFileInfo>
@@ -25,6 +26,8 @@ void attach(EditorWidget *editor, const QString &filePath, ProjectLanguage langu
     } else if (suffix == QLatin1String("s") || suffix == QLatin1String("asm") ||
                suffix == QLatin1String("i")) {
         editor->setHighlighter(new AsmHighlighter(editor->document(), theme));
+    } else if (suffix == QLatin1String("e")) {
+        editor->setHighlighter(new EvoHighlighter(editor->document(), theme));
     } else {
         editor->setHighlighter(nullptr);
     }

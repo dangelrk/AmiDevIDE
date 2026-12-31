@@ -46,6 +46,12 @@ bool AppSettings::looksLikeAce(const QString &dir)
         && QFileInfo(dir + QStringLiteral("/sdk/ACE")).isDir();
 }
 
+bool AppSettings::looksLikeEvo(const QString &dir)
+{
+    return !dir.isEmpty() && QFileInfo(dir + QStringLiteral("/Bin/EVO")).isFile()
+        && QFileInfo(dir + QStringLiteral("/Modules")).isDir();
+}
+
 QString AppSettings::detectToolchainRoot()
 {
     // amigaide is deployed into <toolchain>/bin, so walking up from the
@@ -87,6 +93,17 @@ QStringList AppSettings::migrateStaleSettings()
         s.remove(QStringLiteral("toolchain/aceRoot"));
         changes << QObject::tr("ACE BASIC not found at %1 -- using the one in the toolchain")
                        .arg(ace);
+    }
+
+    const QString evo = s.value(QStringLiteral("toolchain/evoRoot")).toString();
+    if (!evo.isEmpty() && !looksLikeEvo(evo)) {
+        s.remove(QStringLiteral("toolchain/evoRoot"));
+        changes << QObject::tr("E-VO not found at %1 -- using the one in the toolchain").arg(evo);
+    }
+    const QString vamos = s.value(QStringLiteral("toolchain/vamos")).toString();
+    if (!vamos.isEmpty() && !QFileInfo(vamos).isExecutable()) {
+        s.remove(QStringLiteral("toolchain/vamos"));
+        changes << QObject::tr("vamos not found at %1 -- looking for it again").arg(vamos);
     }
 
     const QString amivcs = s.value(QStringLiteral("vcs/amivcs")).toString();
@@ -167,6 +184,56 @@ QString AppSettings::aceSdkDir() const
 {
     const QString ace = aceRoot();
     return (ace.isEmpty() ? toolchainRoot() : ace) + QStringLiteral("/sdk/ACE");
+}
+
+QString AppSettings::evoRoot() const
+{
+    QSettings s;
+    return s.value(QStringLiteral("toolchain/evoRoot")).toString();
+}
+
+void AppSettings::setEvoRoot(const QString &path)
+{
+    QSettings s;
+    if (path.isEmpty())
+        s.remove(QStringLiteral("toolchain/evoRoot"));
+    else
+        s.setValue(QStringLiteral("toolchain/evoRoot"), path);
+}
+
+QString AppSettings::evoDir() const
+{
+    const QString evo = evoRoot();
+    return evo.isEmpty() ? toolchainRoot() + QStringLiteral("/sdk/EVO") : evo;
+}
+
+QString AppSettings::vamosProgram() const
+{
+    QSettings s;
+    const QString stored = s.value(QStringLiteral("toolchain/vamos")).toString();
+    if (!stored.isEmpty())
+        return stored;
+    const QString name = QStringLiteral("vamos");
+    const QString inToolchain = QStandardPaths::findExecutable(
+        name, {QDir(toolchainRoot()).filePath(QStringLiteral("bin"))});
+    if (!inToolchain.isEmpty())
+        return inToolchain;
+    const QString inPath = QStandardPaths::findExecutable(name);
+    if (!inPath.isEmpty())
+        return inPath;
+    // An app started from the Finder or a desktop has no shell PATH.
+    return QStandardPaths::findExecutable(name, {QDir::homePath() + QStringLiteral("/.local/bin"),
+                                                 QStringLiteral("/opt/homebrew/bin"),
+                                                 QStringLiteral("/usr/local/bin")});
+}
+
+void AppSettings::setVamosProgram(const QString &path)
+{
+    QSettings s;
+    if (path.isEmpty())
+        s.remove(QStringLiteral("toolchain/vamos"));
+    else
+        s.setValue(QStringLiteral("toolchain/vamos"), path);
 }
 
 QString AppSettings::makeProgram() const

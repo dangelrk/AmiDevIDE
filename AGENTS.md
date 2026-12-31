@@ -114,6 +114,29 @@ QSettings `toolchain/aceRoot` (Qt, layout `bin/ace` + `sdk/ACE`),
 `ACE:`, `ACEbmaps:` and `ACEinclude:` compiled in, so the MUI IDE sets missing
 assigns from the root before a BASIC build and never changes existing ones.
 
+**Amiga E means E-VO, and only E-VO.** Say "E-VO" in every visible text; no
+fallback to `ec` or other E compilers. Project language id is `"evo"`. The
+compiler, optional, comes from the target `acd-evo` (`toolchain/sdk/EVO`); on
+the host `vamos` runs it. Settings: QSettings `toolchain/evoRoot` and
+`toolchain/vamos`, `ENVARC:AmigaIDE/evoroot`. Facts that
+`aide_makegen_evo.c` is built around, all checked with 3.8.1 and 3.10.0:
+
+- `MODULE '*x'` is looked up in the *current directory*, not beside the
+  source as E-VO's manual says. So E-VO runs in the source's directory.
+- Its resident module cache is keyed by the relative name and hands out stale
+  modules, even another project's. Always pass `IGNORECACHE`.
+- It returns 5 on errors, which does not stop make on the Amiga. The rules
+  delete the old output first and check for the new one afterwards.
+- There is no option for the output name; the program is copied to `TARGET`.
+- Messages take two lines and name no file. `aide_evodiag.c` takes the file
+  from the `[n/m] path.e` line the Makefile prints before each call.
+
+On the Amiga a program started from Workbench does not see the path set in
+User-Startup, so without an E-VO root the MUI IDE also looks beside
+`EModules:` (`checkwindow_find_evo()`).
+
+`tst_evo` pins all this and does a real build when E-VO and vamos are there.
+
 **`LONG` is exactly 32 bits on the host and `long` under vbcc.** After any
 change to ACE's `src/ace/c/`, run **both**:
 

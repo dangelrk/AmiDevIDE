@@ -78,6 +78,7 @@ QWidget *ProjectSettingsDialog::createGeneralTab()
     m_languageCombo->addItem(tr("C"), int(ProjectLanguage::C));
     m_languageCombo->addItem(tr("ACE BASIC"), int(ProjectLanguage::Basic));
     m_languageCombo->addItem(tr("Assembler"), int(ProjectLanguage::Asm));
+    m_languageCombo->addItem(tr("Amiga E (E-VO)"), int(ProjectLanguage::Evo));
     m_languageCombo->setCurrentIndex(int(m_project.language));
     connect(m_languageCombo, &QComboBox::currentIndexChanged,
             this, &ProjectSettingsDialog::updateLanguageDependentState);
@@ -193,7 +194,7 @@ QWidget *ProjectSettingsDialog::createCompilerTab()
 
     m_extraCFlagsEdit = new QPlainTextEdit(joinLines(m_project.compiler.extraCFlags), page);
     m_extraCFlagsEdit->setFixedHeight(50);
-    form->addRow(tr("Extra vc flags:"), m_extraCFlagsEdit);
+    form->addRow(tr("Extra compiler flags:"), m_extraCFlagsEdit);
 
     return page;
 }
@@ -509,7 +510,10 @@ Project ProjectSettingsDialog::resultProject() const
     Project p = m_project;
 
     p.language = ProjectLanguage(m_languageCombo->currentData().toInt());
-    p.output.kind = OutputKind(m_outputKindCombo->currentData().toInt());
+    // E-VO makes programs (and their modules), no libraries.
+    p.output.kind = p.language == ProjectLanguage::Evo
+                        ? OutputKind::Executable
+                        : OutputKind(m_outputKindCombo->currentData().toInt());
     p.name = m_nameEdit->text();
     p.output.binary = m_binaryEdit->text();
     p.output.targetDir = m_targetDirEdit->text();
@@ -571,7 +575,11 @@ Project ProjectSettingsDialog::resultProject() const
 void ProjectSettingsDialog::updateLanguageDependentState()
 {
     const bool basic = m_languageCombo->currentData().toInt() == int(ProjectLanguage::Basic);
-    const bool library = m_outputKindCombo
+    // E-VO is compiler, assembler and linker in one: only optimisation,
+    // debug, defines and extra flags reach it. CPU and stack are OPT in the
+    // source, and modules come from EModules:, not from an SDK.
+    const bool evo = m_languageCombo->currentData().toInt() == int(ProjectLanguage::Evo);
+    const bool library = !evo && m_outputKindCombo
                       && m_outputKindCombo->currentData().toInt() == int(OutputKind::Library);
     // A shared library is linked, so libraries and flags still apply -- it
     // just brings no startup object of its own.
@@ -585,23 +593,32 @@ void ProjectSettingsDialog::updateLanguageDependentState()
     // minstart.o/minres.o would produce a binary that never starts.
     // A library is concatenated, never linked, so nothing on the linker
     // side applies to it at all.
-    const bool startupApplies = !basic && !library && !sharedLib;
+    const bool startupApplies = !basic && !evo && !library && !sharedLib;
     if (m_startupStdRadio)      m_startupStdRadio->setEnabled(startupApplies);
     if (m_startupMinStartRadio) m_startupMinStartRadio->setEnabled(startupApplies);
     if (m_startupMinResRadio)   m_startupMinResRadio->setEnabled(startupApplies);
     if (m_startupCustomRadio)   m_startupCustomRadio->setEnabled(startupApplies);
     if (m_customStartupEdit)    m_customStartupEdit->setEnabled(startupApplies);
-    if (m_librariesList)        m_librariesList->setEnabled(!library);
-    if (m_extraLibDirsEdit)     m_extraLibDirsEdit->setEnabled(!library);
-    if (m_extraLdFlagsEdit)     m_extraLdFlagsEdit->setEnabled(!library);
-    if (m_stripCheck)           m_stripCheck->setEnabled(!library);
+    if (m_librariesList)        m_librariesList->setEnabled(!library && !evo);
+    if (m_extraLibDirsEdit)     m_extraLibDirsEdit->setEnabled(!library && !evo);
+    if (m_extraLdFlagsEdit)     m_extraLdFlagsEdit->setEnabled(!library && !evo);
+    if (m_stripCheck)           m_stripCheck->setEnabled(!library && !evo);
 
     // FPU/small-data/debug are vbcc code-generation switches; ace has none
     // of them. Optimisation maps onto ace's -O, and CPU onto -0/-2.
-    if (m_fpuCombo)          m_fpuCombo->setEnabled(!basic);
-    if (m_smallDataCheck)    m_smallDataCheck->setEnabled(!basic);
+    if (m_fpuCombo)          m_fpuCombo->setEnabled(!basic && !evo);
+    if (m_smallDataCheck)    m_smallDataCheck->setEnabled(!basic && !evo);
     if (m_debugSymbolsCheck) m_debugSymbolsCheck->setEnabled(!basic);
 
     // ACE's startup manages its own stack; __stack is a vc.lib convention.
-    if (m_stackSizeSpin)     m_stackSizeSpin->setEnabled(!basic);
+    if (m_stackSizeSpin)     m_stackSizeSpin->setEnabled(!basic && !evo);
+
+    if (m_outputKindCombo)   m_outputKindCombo->setEnabled(!evo);
+    if (m_objDirEdit)        m_objDirEdit->setEnabled(!evo);
+    if (m_cpuCombo)          m_cpuCombo->setEnabled(!evo);
+    if (m_includePathsEdit)  m_includePathsEdit->setEnabled(!evo);
+    if (m_kick1hunksCheck)   m_kick1hunksCheck->setEnabled(!evo);
+    if (m_asmNoSymCheck)     m_asmNoSymCheck->setEnabled(!evo);
+    if (m_extraAsmFlagsEdit) m_extraAsmFlagsEdit->setEnabled(!evo);
+    if (m_extraSdksContainer) m_extraSdksContainer->setEnabled(!evo);
 }

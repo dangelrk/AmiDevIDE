@@ -27,6 +27,10 @@ void toAideToolchain(const ToolchainConfig &tc, AideToolchainConfig *a)
     aide_toolchain_init(a, rootUtf8.constData());
     const QByteArray aceUtf8 = tc.aceRoot().toUtf8();
     aide_toolchain_set_ace_root(a, aceUtf8.constData());
+    const QByteArray evoUtf8 = tc.evoRoot().toUtf8();
+    aide_toolchain_set_evo_root(a, evoUtf8.constData());
+    const QByteArray vamosUtf8 = tc.vamosProgram().toUtf8();
+    aide_toolchain_set_vamos_program(a, vamosUtf8.constData());
 }
 
 void toAideSdkRegistry(AideSdkList *out)

@@ -21,4 +21,20 @@ QStringList staticKeywords()
     return keywords;
 }
 
+QStringList evoKeywords()
+{
+    static const QStringList keywords = [] {
+        QStringList list;
+        size_t count = 0;
+        const char *const *words = aide_keywords_evo_keywords(&count);
+        for (size_t i = 0; i < count; ++i)
+            list << QString::fromLatin1(words[i]);
+        words = aide_keywords_evo_functions(&count);
+        for (size_t i = 0; i < count; ++i)
+            list << QString::fromLatin1(words[i]);
+        return list;
+    }();
+    return keywords;
+}
+
 } // namespace CompletionModel

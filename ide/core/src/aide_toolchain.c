@@ -8,20 +8,39 @@ void aide_toolchain_init(AideToolchainConfig *tc, const char *root)
 {
     tc->root = aide_strdup(root ? root : "");
     tc->aceRoot = NULL;
+    tc->evoRoot = NULL;
+    tc->vamosProgram = NULL;
+}
+
+/* A root as the user typed it, without trailing slashes */
+static char *root_dup(const char *root)
+{
+    char *s = aide_strdup(root);
+    size_t len = strlen(s);
+    while (len > 1 && s[len - 1] == '/')
+        s[--len] = '\0';
+    return s;
+}
+
+void aide_toolchain_set_evo_root(AideToolchainConfig *tc, const char *evo_root)
+{
+    free(tc->evoRoot);
+    tc->evoRoot = (evo_root && evo_root[0]) ? root_dup(evo_root) : NULL;
+}
+
+void aide_toolchain_set_vamos_program(AideToolchainConfig *tc, const char *program)
+{
+    free(tc->vamosProgram);
+    tc->vamosProgram = (program && program[0]) ? aide_strdup(program) : NULL;
 }
 
 void aide_toolchain_set_ace_root(AideToolchainConfig *tc, const char *ace_root)
 {
-    size_t len;
-
     free(tc->aceRoot);
     tc->aceRoot = NULL;
     if (!ace_root || !ace_root[0] || aide_str_ieq(ace_root, "ACE:"))
         return;
-    tc->aceRoot = aide_strdup(ace_root);
-    len = strlen(tc->aceRoot);
-    while (len > 1 && tc->aceRoot[len - 1] == '/')
-        tc->aceRoot[--len] = '\0';
+    tc->aceRoot = root_dup(ace_root);
 }
 
 static const char *ace_base(const AideToolchainConfig *tc)
@@ -33,8 +52,12 @@ void aide_toolchain_free(AideToolchainConfig *tc)
 {
     free(tc->root);
     free(tc->aceRoot);
+    free(tc->evoRoot);
+    free(tc->vamosProgram);
     tc->root = NULL;
     tc->aceRoot = NULL;
+    tc->evoRoot = NULL;
+    tc->vamosProgram = NULL;
 }
 
 const char *aide_toolchain_exe_suffix(void)
@@ -148,4 +171,9 @@ char *aide_toolchain_ace_include_dir(const AideToolchainConfig *tc)
 char *aide_toolchain_ace_bmaps_dir(const AideToolchainConfig *tc)
 {
     return joined(ace_base(tc), "/sdk/ACE/bmaps");
+}
+
+char *aide_toolchain_evo_dir(const AideToolchainConfig *tc)
+{
+    return tc->evoRoot ? aide_strdup(tc->evoRoot) : joined(tc->root, "/sdk/EVO");
 }

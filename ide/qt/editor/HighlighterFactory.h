@@ -7,7 +7,7 @@ class QString;
 
 // Attaches the correct QSyntaxHighlighter subclass to an EditorWidget based
 // on the file extension: .c -> CHighlighter, .s/.asm/.i -> AsmHighlighter,
-// .b/.bas -> BasicHighlighter.
+// .b/.bas -> BasicHighlighter, .e -> EvoHighlighter.
 //
 // ".h" is ambiguous: ACE BASIC uses it for its headers too, and the
 // preprocessor-only ones are textually indistinguishable from C. The

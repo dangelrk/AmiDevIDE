@@ -13,7 +13,7 @@ class QLineEdit;
 class AddFileDialog : public QDialog {
     Q_OBJECT
 public:
-    enum class FileCategory { CSource, AsmSource, BasicSource, CHeader, AsmInclude };
+    enum class FileCategory { CSource, AsmSource, BasicSource, EvoSource, CHeader, AsmInclude };
 
     AddFileDialog(FileCategory category, const QString &projectRoot, QWidget *parent = nullptr);
 

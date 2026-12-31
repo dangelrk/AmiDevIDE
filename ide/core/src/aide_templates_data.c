@@ -81,6 +81,20 @@ static const AideTemplateFile tpl_minimal_basic_files[] = {
 static const char *const tpl_minimal_basic_sdks[] = { "ndk-3.2", 0 };
 static const char *const tpl_minimal_basic_libs[] = { 0 };
 
+static const char tpl_minimal_evo_0[] =
+    "/* Minimal Amiga E program for E-VO. */\n"
+    "OPT OSVERSION=37\n"
+    "\n"
+    "PROC main()\n"
+    "  WriteF('Hello, Amiga!\\n')\n"
+    "ENDPROC\n";
+
+static const AideTemplateFile tpl_minimal_evo_files[] = {
+    { "src/main.e", 1, 0, 1, tpl_minimal_evo_0, sizeof(tpl_minimal_evo_0) - 1 },
+};
+static const char *const tpl_minimal_evo_sdks[] = { 0 };
+static const char *const tpl_minimal_evo_libs[] = { 0 };
+
 static const char tpl_cli_tool_0[] =
     "/*\n"
     " * @NAME@ -- a Shell command.\n"
@@ -704,6 +718,12 @@ static const AideTemplate kTemplates[] = {
       "An ACE BASIC program that prints \"Hello, Amiga!\".",
       AIDE_LANG_BASIC, AIDE_OUTPUT_EXECUTABLE, AIDE_PROGRAM_CLI, AIDE_STARTUP_STD, 0,
       tpl_minimal_basic_sdks, tpl_minimal_basic_libs, tpl_minimal_basic_files, 1 },
+    { "minimal-evo",
+      "Leeres Amiga-E-Programm (E-VO)", "Minimal Amiga E program (E-VO)",
+      "Ein Amiga-E-Programm f\374r den Compiler E-VO, das \"Hello, Amiga!\" ausgibt.",
+      "An Amiga E program for the E-VO compiler that prints \"Hello, Amiga!\".",
+      AIDE_LANG_EVO, AIDE_OUTPUT_EXECUTABLE, AIDE_PROGRAM_CLI, AIDE_STARTUP_STD, 0,
+      tpl_minimal_evo_sdks, tpl_minimal_evo_libs, tpl_minimal_evo_files, 1 },
     { "cli-tool",
       "Shell-Befehl (ReadArgs)", "Shell command (ReadArgs)",
       "Ein Befehl f\374r die Shell: Argumente \374ber ReadArgs, $VER-Zeile, Abbruch mit Ctrl-C und R\374ckgabewerte 0/5/20.",

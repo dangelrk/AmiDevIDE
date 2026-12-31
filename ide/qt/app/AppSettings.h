@@ -44,6 +44,21 @@ public:
     /* True if `dir` contains bin/ace and sdk/ACE. */
     static bool looksLikeAce(const QString &dir);
 
+    /* E-VO, the one Amiga E compiler this IDE supports: the directory with
+     * Bin/EVO and Modules, as its archive unpacks. Optional -- "" means
+     * sdk/EVO in the toolchain root. Stored under "toolchain/evoRoot". */
+    QString evoRoot() const;
+    void setEvoRoot(const QString &path);
+    /* evoRoot() or the default place. */
+    QString evoDir() const;
+    /* True if `dir` contains Bin/EVO and Modules. */
+    static bool looksLikeEvo(const QString &dir);
+    /* vamos (amitools) runs E-VO, an Amiga program, on this computer.
+     * Stored under "toolchain/vamos". Default: <toolchain>/bin/vamos, else
+     * vamos from PATH or where pipx, uv and Homebrew put it, else "". */
+    QString vamosProgram() const;
+    void setVamosProgram(const QString &path);
+
     QString makeProgram() const;
     void setMakeProgram(const QString &path);
 
